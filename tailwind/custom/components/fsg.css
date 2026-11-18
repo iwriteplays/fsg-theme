@@ -541,6 +541,56 @@ ol.fsg-cards {
 }
 
 /* ---------------------------------------------------------------------
+ * People / expertise card
+ * ------------------------------------------------------------------ */
+
+.fsg-expertise {
+	margin-top: 96px;
+	background: var(--fsg-white);
+	border-radius: 6px;
+	padding: 56px 56px 20px;
+}
+
+.fsg-expertise__intro {
+	margin: 16px 0 0;
+	font-size: 30px;
+	font-weight: 500;
+	line-height: 1.22;
+	letter-spacing: -0.02em;
+	max-width: 30ch;
+}
+
+.fsg-expertise__list {
+	list-style: none;
+	padding: 0;
+	margin: 48px 0 0;
+}
+
+.fsg-expertise__list > li {
+	grid-column: span 4;
+	margin-bottom: 36px;
+}
+
+.fsg-expertise__lane {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 500;
+}
+
+.fsg-expertise__detail {
+	margin: 6px 0 0;
+	font-size: 15px;
+	line-height: 1.45;
+	color: var(--fsg-muted);
+}
+
+.fsg-expertise__note {
+	margin: 0 0 36px;
+	font-size: 18px;
+	font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------
  * Footer
  * ------------------------------------------------------------------ */
 

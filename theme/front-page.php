@@ -18,6 +18,7 @@ get_header();
 		get_template_part( 'template-parts/home/services' );
 		get_template_part( 'template-parts/home/approach' );
 		get_template_part( 'template-parts/home/track-record' );
+		get_template_part( 'template-parts/home/people' );
 		?>
 	</main><!-- #main -->
 
