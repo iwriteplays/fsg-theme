@@ -6,34 +6,54 @@
 			"palette": [
 				{
 					"slug": "background",
-					"color": "#ffffff",
-					"name": "Background"
+					"color": "#F9F8F7",
+					"name": "Warm paper"
 				},
 				{
 					"slug": "foreground",
-					"color": "#404040",
-					"name": "Foreground"
+					"color": "#101821",
+					"name": "Ink"
 				},
 				{
-					"slug": "primary",
-					"color": "#b91c1c",
-					"name": "Primary"
+					"slug": "white",
+					"color": "#FFFFFF",
+					"name": "White"
 				},
 				{
-					"slug": "secondary",
-					"color": "#15803d",
-					"name": "Secondary"
+					"slug": "card",
+					"color": "#F3EFEA",
+					"name": "Warm card"
 				},
 				{
-					"slug": "tertiary",
-					"color": "#0369a1",
-					"name": "Tertiary"
+					"slug": "pink",
+					"color": "#FD62A6",
+					"name": "Pink"
+				},
+				{
+					"slug": "blue",
+					"color": "#2A84FC",
+					"name": "Blue"
+				},
+				{
+					"slug": "orange",
+					"color": "#FF895D",
+					"name": "Orange"
+				},
+				{
+					"slug": "purple",
+					"color": "#6926AD",
+					"name": "Purple"
+				},
+				{
+					"slug": "deep-blue",
+					"color": "#1752B8",
+					"name": "Deep blue"
 				}
 			]
 		},
 		"layout": {
 			"contentSize": "40rem",
-			"wideSize": "60rem"
+			"wideSize": "1440px"
 		}
 	}
 }

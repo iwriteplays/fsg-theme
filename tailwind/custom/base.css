@@ -3,9 +3,21 @@
  */
 
 /**
- * This uses the background and foreground colors declared in the `theme.json`
- * file and is applied both to the front end and in the block editor.
+ * Page defaults from the approved comp (designs/split-flap-v2a.html).
+ *
+ * The comp has no reset, so it renders with browser-default `line-height:
+ * normal` and underlined links. Preflight changes both; restore them here so
+ * the build matches the comp. Components set their own line-heights.
  */
 body {
 	@apply bg-background text-foreground font-sans;
+	line-height: normal;
+}
+
+a {
+	color: inherit;
+}
+
+a:hover {
+	opacity: 0.85;
 }

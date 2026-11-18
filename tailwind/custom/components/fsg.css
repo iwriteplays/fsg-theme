@@ -1,0 +1,184 @@
+/**
+ * FSG site components
+ *
+ * Ported from the inline styles in the approved comp,
+ * `split-flap-v2a.html`. Values are copied verbatim from
+ * the comp; treat any change here as a design deviation and check with Laura.
+ *
+ * Unlayered, like the rest of `tailwind/custom/components`: in this build
+ * Preflight is unlayered too, so layered rules here would lose to it.
+ * Utilities come later in the file and still win on equal specificity.
+ */
+
+:root {
+	--fsg-ink: #101821;
+	--fsg-paper: #f9f8f7;
+	--fsg-white: #ffffff;
+	--fsg-card: #f3efea;
+	--fsg-pink: #fd62a6;
+	--fsg-blue: #2a84fc;
+	--fsg-orange: #ff895d;
+	--fsg-purple: #6926ad;
+	--fsg-deep-blue: #1752b8;
+	--fsg-muted: rgba(16, 24, 33, 0.78);
+	--fsg-muted-on-dark: rgba(255, 255, 255, 0.74);
+	--fsg-rule: rgba(16, 24, 33, 0.08);
+}
+
+/* ---------------------------------------------------------------------
+ * Layout
+ * ------------------------------------------------------------------ */
+
+.fsg-wrap {
+	width: 100%;
+	max-width: 1440px;
+	margin: 0 auto;
+	box-sizing: border-box;
+	padding: 0 72px;
+}
+
+.fsg-grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 0 48px;
+}
+
+/* Plain sections on warm paper (Approach, People). */
+.fsg-section {
+	padding-top: 144px;
+}
+
+/* White bands (Partners, Track record, Contact). */
+.fsg-band {
+	margin-top: 144px;
+	background: var(--fsg-white);
+	padding: 120px 0;
+	border-top: 1px solid var(--fsg-rule);
+	border-bottom: 1px solid var(--fsg-rule);
+}
+
+.fsg-band--partners {
+	margin-top: 96px;
+}
+
+/* Dark band (Services). */
+.fsg-band-dark {
+	background: var(--fsg-ink);
+	color: var(--fsg-white);
+	padding: 120px 0 128px;
+}
+
+/* ---------------------------------------------------------------------
+ * Type
+ * ------------------------------------------------------------------ */
+
+.fsg-eyebrow {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.fsg-h2 {
+	margin: 20px 0 0;
+	font-size: 72px;
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+.fsg-lede {
+	margin: 0;
+	font-size: 21px;
+	line-height: 1.45;
+	color: var(--fsg-muted);
+	text-wrap: pretty;
+}
+
+.fsg-h3 {
+	margin: 0;
+	font-size: 21px;
+	font-weight: 500;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+}
+
+.fsg-body {
+	margin: 12px 0 0;
+	font-size: 16px;
+	line-height: 1.55;
+	color: var(--fsg-muted);
+	text-wrap: pretty;
+}
+
+.fsg-band-dark .fsg-lede,
+.fsg-band-dark .fsg-body {
+	color: var(--fsg-muted-on-dark);
+}
+
+.fsg-text-link {
+	text-decoration: underline;
+	text-underline-offset: 5px;
+	font-weight: 500;
+}
+
+.fsg-pill {
+	display: inline-block;
+	text-decoration: none;
+	font-size: 16px;
+	font-weight: 500;
+	padding: 16px 28px;
+	border-radius: 999px;
+	background: var(--fsg-pink);
+	color: var(--fsg-ink);
+}
+
+/* ---------------------------------------------------------------------
+ * Section head: eyebrow + h2 left (7 cols), lede right (4 cols)
+ * ------------------------------------------------------------------ */
+
+.fsg-head {
+	align-items: end;
+}
+
+.fsg-head__title {
+	grid-column: 1 / span 7;
+}
+
+.fsg-head__lede {
+	grid-column: 9 / span 4;
+}
+
+/* ---------------------------------------------------------------------
+ * ≤900px (from the comp’s mobile @media block)
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+	.fsg-wrap {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	.fsg-grid,
+	.fsg-cases .fsg-grid {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 36px;
+	}
+
+	.fsg-grid > *,
+	.fsg-expertise__list > li {
+		grid-column: 1 / -1;
+	}
+
+	.fsg-h2 {
+		font-size: 44px;
+	}
+
+	.fsg-section {
+		padding-top: 96px;
+	}
+
+	.fsg-topnav a:not(:last-child) {
+		display: none;
+	}
+}

@@ -144,7 +144,10 @@ add_action( 'widgets_init', 'fsg_widgets_init' );
  * Enqueue scripts and styles.
  */
 function fsg_scripts() {
-	wp_enqueue_style( 'fsg-style', get_stylesheet_uri(), array(), FSG_VERSION );
+	// Inter 400/500/600 from Google Fonts, as in the comp. Self-hosting is an
+	// open decision (see HANDOFF.md, "Build decisions").
+	wp_enqueue_style( 'fsg-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+	wp_enqueue_style( 'fsg-style', get_stylesheet_uri(), array( 'fsg-fonts' ), FSG_VERSION );
 	wp_enqueue_script( 'fsg-script', get_template_directory_uri() . '/js/script.min.js', array(), FSG_VERSION, true );
 
 	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
@@ -152,6 +155,25 @@ function fsg_scripts() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'fsg_scripts' );
+
+/**
+ * Preconnect to Google Fonts.
+ *
+ * @param array  $urls          URLs to print for resource hints.
+ * @param string $relation_type The relation type the URLs are printed for.
+ * @return array
+ */
+function fsg_resource_hints( $urls, $relation_type ) {
+	if ( 'preconnect' === $relation_type ) {
+		$urls[] = 'https://fonts.googleapis.com';
+		$urls[] = array(
+			'href'        => 'https://fonts.gstatic.com',
+			'crossorigin' => 'anonymous',
+		);
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'fsg_resource_hints', 10, 2 );
 
 /**
  * Enqueue the block editor script.

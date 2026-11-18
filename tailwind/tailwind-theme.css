@@ -19,9 +19,15 @@
      */
 	--color-background: var(--wp--preset--color--background);
 	--color-foreground: var(--wp--preset--color--foreground);
-	--color-primary: var(--wp--preset--color--primary);
-	--color-secondary: var(--wp--preset--color--secondary);
-	--color-tertiary: var(--wp--preset--color--tertiary);
+	/* Prose links use ink: brand pink fails AA as small text on paper. */
+	--color-primary: var(--wp--preset--color--foreground);
+	--color-white-band: var(--wp--preset--color--white);
+	--color-card: var(--wp--preset--color--card);
+	--color-pink: var(--wp--preset--color--pink);
+	--color-blue: var(--wp--preset--color--blue);
+	--color-orange: var(--wp--preset--color--orange);
+	--color-purple: var(--wp--preset--color--purple);
+	--color-deep-blue: var(--wp--preset--color--deep-blue);
 	--container-content: var(--wp--style--global--content-size);
 	--container-wide: var(--wp--style--global--wide-size);
 
@@ -37,7 +43,7 @@
 	 * https://tailwindcss.com/docs/theme#default-theme-variable-reference
 	 */
 	--font-sans:
-		ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+		Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
 		"Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 	--font-mono:
