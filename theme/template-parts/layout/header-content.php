@@ -2,6 +2,8 @@
 /**
  * Template part for displaying the header content
  *
+ * Nav links point to `#` until the site map is final (see HANDOFF.md).
+ *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
  * @package fsg
@@ -9,39 +11,15 @@
 
 ?>
 
-<header id="masthead">
-
-	<div>
-		<?php
-		if ( is_front_page() ) :
-			?>
-			<h1><?php bloginfo( 'name' ); ?></h1>
-			<?php
-		else :
-			?>
-			<p><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php bloginfo( 'name' ); ?></a></p>
-			<?php
-		endif;
-
-		$fsg_description = get_bloginfo( 'description', 'display' );
-		if ( $fsg_description || is_customize_preview() ) :
-			?>
-			<p><?php echo $fsg_description; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></p>
-		<?php endif; ?>
-	</div>
-
-	<nav id="site-navigation" aria-label="<?php esc_attr_e( 'Main Navigation', 'fsg' ); ?>">
-		<button aria-controls="primary-menu" aria-expanded="false"><?php esc_html_e( 'Primary Menu', 'fsg' ); ?></button>
-
-		<?php
-		wp_nav_menu(
-			array(
-				'theme_location' => 'menu-1',
-				'menu_id'        => 'primary-menu',
-				'items_wrap'     => '<ul id="%1$s" class="%2$s" aria-label="submenu">%3$s</ul>',
-			)
-		);
-		?>
-	</nav><!-- #site-navigation -->
-
-</header><!-- #masthead -->
+<div class="fsg-wrap">
+	<header id="masthead" class="fsg-header">
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" class="fsg-header__logo">
+			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/fsg-lockup-ink.svg' ); ?>" alt="Future Systems Group" width="142" height="32">
+		</a>
+		<nav class="fsg-topnav" aria-label="<?php esc_attr_e( 'Main', 'fsg' ); ?>">
+			<a href="#">For Clients</a>
+			<a href="#">For Talent</a>
+			<a href="#" class="fsg-topnav__cta">Get in touch</a>
+		</nav>
+	</header>
+</div>
