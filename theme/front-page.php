@@ -14,6 +14,7 @@ get_header();
 	<main id="main">
 		<?php
 		get_template_part( 'template-parts/home/hero' );
+		get_template_part( 'template-parts/home/partners' );
 		?>
 	</main><!-- #main -->
 

@@ -406,6 +406,45 @@
 }
 
 /* ---------------------------------------------------------------------
+ * Card rows (Partners, Services, Approach, Case studies)
+ * ------------------------------------------------------------------ */
+
+.fsg-cards {
+	margin-top: 80px;
+}
+
+.fsg-cards--services {
+	margin-top: 96px;
+}
+
+.fsg-card-3 {
+	grid-column: span 3;
+}
+
+.fsg-card-4 {
+	grid-column: span 4;
+}
+
+ol.fsg-cards {
+	list-style: none;
+	padding: 0;
+	margin-bottom: 0;
+}
+
+.fsg-service__tile {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 28px;
+}
+
+.fsg-service__link {
+	display: inline-block;
+	margin-top: 20px;
+	font-size: 15px;
+	color: var(--fsg-white);
+}
+
+/* ---------------------------------------------------------------------
  * Footer
  * ------------------------------------------------------------------ */
 
