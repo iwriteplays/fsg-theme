@@ -591,6 +591,73 @@ ol.fsg-cards {
 }
 
 /* ---------------------------------------------------------------------
+ * Contact
+ * ------------------------------------------------------------------ */
+
+.fsg-contact__eyebrow {
+	margin-bottom: 28px;
+}
+
+.fsg-contact__row {
+	margin-top: 72px;
+	align-items: start;
+}
+
+.fsg-contact__intro {
+	grid-column: 1 / span 5;
+}
+
+.fsg-contact__email {
+	display: inline-block;
+	margin-top: 28px;
+	font-size: 18px;
+}
+
+.fsg-form {
+	grid-column: 7 / span 6;
+}
+
+.fsg-form__field {
+	margin-bottom: 24px;
+}
+
+.fsg-form__field label {
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	margin-bottom: 8px;
+}
+
+.fsg-form__field input,
+.fsg-form__field textarea {
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid var(--fsg-ink);
+	border-radius: 6px;
+	background: var(--fsg-white);
+	/* The comp leaves typed text at the browser default (black). */
+	color: #000;
+	font: inherit;
+	font-size: 17px;
+	padding: 14px 16px;
+}
+
+.fsg-form__field textarea {
+	resize: vertical;
+}
+
+.fsg-form__submit {
+	border: 0;
+	background: var(--fsg-pink);
+	color: var(--fsg-ink);
+	font: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	padding: 16px 32px;
+	border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------------
  * Footer
  * ------------------------------------------------------------------ */
 
