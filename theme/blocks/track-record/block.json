@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fsg/track-record",
+	"title": "Our track record",
+	"description": "White band with digit-flap stats, a partner quote, and case studies.",
+	"category": "fsg",
+	"icon": "chart-bar",
+	"keywords": [
+		"fsg",
+		"section"
+	],
+	"textdomain": "fsg",
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php",
+		"blockVersion": 3
+	},
+	"supports": {
+		"align": [
+			"full"
+		],
+		"anchor": true,
+		"html": false,
+		"customClassName": true
+	},
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full"
+		}
+	}
+}

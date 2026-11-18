@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fsg/people",
+	"title": "Our people",
+	"description": "Headline and the expertise card.",
+	"category": "fsg",
+	"icon": "groups",
+	"keywords": [
+		"fsg",
+		"section"
+	],
+	"textdomain": "fsg",
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php",
+		"blockVersion": 3
+	},
+	"supports": {
+		"align": [
+			"full"
+		],
+		"anchor": true,
+		"html": false,
+		"customClassName": true
+	},
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full"
+		}
+	}
+}

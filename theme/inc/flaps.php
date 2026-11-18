@@ -30,6 +30,46 @@ function fsg_flap_colors() {
 }
 
 /**
+ * Turns editor-friendly board text into fsg_flap_board() tokens.
+ *
+ * Words become one tile per character; a color in square brackets becomes
+ * one blank colored tile. Spaces only separate tokens, they are not tiles:
+ *
+ *     'YOUR [pink] FUTURE' → array( 'YOUR', '#pink', 'FUTURE' )
+ *
+ * @param string $text Board text.
+ * @return string[]
+ */
+function fsg_parse_board( $text ) {
+	$tokens = array();
+	foreach ( preg_split( '/\s+/u', trim( (string) $text ), -1, PREG_SPLIT_NO_EMPTY ) as $word ) {
+		// Allow "[pink][blue]" and "WORD[pink]" without spaces too.
+		foreach ( preg_split( '/(\[[^\]]*\])/u', $word, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY ) as $part ) {
+			if ( preg_match( '/^\[([^\]]*)\]$/u', $part, $m ) ) {
+				$tokens[] = '#' . strtolower( trim( $m[1] ) );
+			} else {
+				$tokens[] = $part;
+			}
+		}
+	}
+	return $tokens;
+}
+
+/**
+ * Counts the tiles a set of board tokens produces.
+ *
+ * @param string[] $tokens Tokens from fsg_parse_board().
+ * @return int
+ */
+function fsg_board_tile_count( $tokens ) {
+	$count = 0;
+	foreach ( $tokens as $token ) {
+		$count += 0 === strpos( $token, '#' ) ? 1 : mb_strlen( $token );
+	}
+	return $count;
+}
+
+/**
  * Returns the markup for one flap tile.
  *
  * @param string $ch   Settled character. Empty string for a blank tile.
@@ -50,7 +90,10 @@ function fsg_get_flap_tile( $ch, $args = array() ) {
 		)
 	);
 
-	$colors  = fsg_flap_colors();
+	$colors = fsg_flap_colors();
+	if ( ! isset( $colors[ $args['color'] ] ) ) {
+		$args['color'] = 'ink';
+	}
 	$classes = array( 'fsg-flap', 'fsg-flap--' . $args['size'] );
 	if ( 'ink' !== $args['color'] ) {
 		$classes[] = 'fsg-flap--' . $args['color'];

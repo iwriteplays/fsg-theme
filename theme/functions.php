@@ -202,6 +202,17 @@ function fsg_enqueue_block_editor_script() {
 add_action( 'enqueue_block_assets', 'fsg_enqueue_block_editor_script' );
 
 /**
+ * Loads Inter inside the block editor canvas so blocks preview in the same
+ * type as the front end.
+ */
+function fsg_enqueue_editor_fonts() {
+	if ( is_admin() ) {
+		wp_enqueue_style( 'fsg-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+	}
+}
+add_action( 'enqueue_block_assets', 'fsg_enqueue_editor_fonts' );
+
+/**
  * Add the Tailwind Typography classes to TinyMCE.
  *
  * @param array $settings TinyMCE settings.
@@ -246,3 +257,8 @@ require get_template_directory() . '/inc/template-functions.php';
  * Split-flap tile markup helpers.
  */
 require get_template_directory() . '/inc/flaps.php';
+
+/**
+ * ACF blocks for the homepage sections.
+ */
+require get_template_directory() . '/inc/blocks.php';

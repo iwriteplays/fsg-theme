@@ -27,3 +27,20 @@
 /**
  * Add your editor styles below:
  */
+
+/**
+ * FSG section blocks (blocks/*)
+ *
+ * Match the front end, where each section runs edge to edge on warm paper
+ * with no gaps between sections. The editor canvas root carries
+ * `.entry-content` and the Tailwind Typography classes, so undo its side
+ * padding, content width, flow-layout gaps, and inherited prose type here.
+ */
+.entry-content > .wp-block[data-type^="fsg/"] {
+	max-width: none;
+	margin-block: 0;
+	margin-inline: calc(var(--spacing) * -8);
+	color: #101821;
+	font-size: 16px;
+	line-height: normal;
+}
