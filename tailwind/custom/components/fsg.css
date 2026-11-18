@@ -445,6 +445,39 @@ ol.fsg-cards {
 }
 
 /* ---------------------------------------------------------------------
+ * Track record: stats, case studies
+ * ------------------------------------------------------------------ */
+
+.fsg-stats {
+	gap: 64px 32px;
+	margin-top: 80px;
+}
+
+.fsg-stats > * {
+	grid-column: span 6;
+}
+
+.fsg-stat__caption {
+	margin: 20px 0 0;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--fsg-muted);
+	max-width: 34ch;
+}
+
+.fsg-cases {
+	margin-top: 112px;
+}
+
+.fsg-cases .fsg-eyebrow {
+	margin-bottom: 28px;
+}
+
+.fsg-cases .fsg-grid {
+	gap: 40px 48px;
+}
+
+/* ---------------------------------------------------------------------
  * Footer
  * ------------------------------------------------------------------ */
 
