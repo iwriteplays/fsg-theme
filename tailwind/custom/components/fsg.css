@@ -193,6 +193,219 @@
 }
 
 /* ---------------------------------------------------------------------
+ * Split-flap tiles
+ *
+ * Markup: .fsg-flap > .fsg-flap__shine + span + .fsg-flap__seam
+ * The animation script (javascript/script.js) rewrites the span text and,
+ * for blank tiles, the inline background.
+ * ------------------------------------------------------------------ */
+
+.fsg-flap {
+	position: relative;
+	border-radius: 6px;
+	background: var(--fsg-ink);
+	color: var(--fsg-paper);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	font-size: clamp(20px, 6vw, 86px);
+	font-weight: 500;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.fsg-flap > span {
+	position: relative;
+}
+
+.fsg-flap__shine {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 50%;
+	background: rgba(255, 255, 255, 0.05);
+}
+
+.fsg-flap__seam {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	right: 0;
+	height: 2px;
+	margin-top: -1px;
+	background: rgba(0, 0, 0, 0.42);
+}
+
+/* Sizes */
+.fsg-flap--board {
+	aspect-ratio: 100 / 136;
+}
+
+.fsg-flap--sm,
+.fsg-flap-arrow--sm {
+	width: 52px;
+	height: 70px;
+	font-size: 38px;
+}
+
+.fsg-flap--lg,
+.fsg-flap-arrow--lg {
+	width: 68px;
+	height: 92px;
+	font-size: 54px;
+}
+
+.fsg-flap--sm,
+.fsg-flap--lg {
+	border-radius: 5px;
+}
+
+.fsg-flap--mini {
+	width: 30px;
+	height: 41px;
+	border-radius: 4px;
+}
+
+/* Colors (initial state; the script sets inline backgrounds on blanks) */
+.fsg-flap--pink {
+	background: var(--fsg-pink);
+}
+
+.fsg-flap--blue {
+	background: var(--fsg-blue);
+}
+
+.fsg-flap--orange {
+	background: var(--fsg-orange);
+}
+
+.fsg-flap--purple {
+	background: var(--fsg-purple);
+}
+
+.fsg-flap--deep-blue {
+	background: var(--fsg-deep-blue);
+}
+
+/* Pink digit tiles carry ink numerals. */
+.fsg-flap--sm.fsg-flap--pink,
+.fsg-flap--lg.fsg-flap--pink {
+	color: var(--fsg-ink);
+}
+
+/* The → between a "before" and "after" number. */
+.fsg-flap-arrow--sm,
+.fsg-flap-arrow--lg {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 500;
+}
+
+/* Groups */
+[data-flap] {
+	cursor: pointer;
+}
+
+.fsg-board {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: clamp(3px, 0.7vw, 10px);
+}
+
+.fsg-digits {
+	display: flex;
+	gap: 6px;
+}
+
+.fsg-digits--wrap {
+	flex-wrap: wrap;
+}
+
+.fsg-digits--center {
+	align-items: center;
+}
+
+/* ---------------------------------------------------------------------
+ * Hero
+ * ------------------------------------------------------------------ */
+
+.fsg-hero {
+	padding-bottom: 64px;
+}
+
+.fsg-hero__board {
+	margin-top: 40px;
+}
+
+.fsg-hero__row {
+	margin-top: 56px;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-end;
+	gap: 48px;
+}
+
+.fsg-hero__intro {
+	flex: 1 1 560px;
+	max-width: 720px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 28px 48px;
+}
+
+.fsg-hero__lead {
+	flex: 1 1 300px;
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.fsg-hero__statement {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 500;
+	line-height: 1.32;
+	letter-spacing: -0.01em;
+}
+
+.fsg-hero__actions {
+	display: flex;
+	align-items: center;
+	gap: 28px;
+}
+
+.fsg-hero__actions .fsg-text-link {
+	font-size: 16px;
+	padding: 12px 0;
+}
+
+.fsg-hero__body {
+	flex: 1 1 260px;
+	margin: 40px 0 0;
+	font-size: 16px;
+	line-height: 1.65;
+	color: rgba(16, 24, 33, 0.8);
+}
+
+.fsg-hero__stat {
+	flex: 0 1 400px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.fsg-hero__stat-caption {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.6;
+	color: rgba(16, 24, 33, 0.8);
+}
+
+/* ---------------------------------------------------------------------
  * Footer
  * ------------------------------------------------------------------ */
 

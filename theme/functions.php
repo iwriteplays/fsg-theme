@@ -241,3 +241,8 @@ require get_template_directory() . '/inc/template-tags.php';
  * Functions which enhance the theme by hooking into WordPress.
  */
 require get_template_directory() . '/inc/template-functions.php';
+
+/**
+ * Split-flap tile markup helpers.
+ */
+require get_template_directory() . '/inc/flaps.php';
