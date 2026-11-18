@@ -445,7 +445,7 @@ ol.fsg-cards {
 }
 
 /* ---------------------------------------------------------------------
- * Track record: stats, case studies
+ * Track record: stats, testimonial, case studies
  * ------------------------------------------------------------------ */
 
 .fsg-stats {
@@ -463,6 +463,69 @@ ol.fsg-cards {
 	line-height: 1.5;
 	color: var(--fsg-muted);
 	max-width: 34ch;
+}
+
+.fsg-testimonial {
+	margin-top: 128px;
+}
+
+.fsg-testimonial__card {
+	grid-column: 1 / span 12;
+	position: relative;
+	overflow: hidden;
+	background: var(--fsg-card);
+	color: var(--fsg-ink);
+	border-radius: 12px;
+	padding: clamp(40px, 5vw, 64px) clamp(28px, 5vw, 72px);
+}
+
+/* Brandmark watermark: oversized and cropped by the card edge on purpose. */
+.fsg-testimonial__mark {
+	position: absolute;
+	bottom: clamp(-104px, -6.5vw, -52px);
+	right: clamp(-104px, -6.5vw, -52px);
+	width: clamp(312px, 42vw, 520px);
+	max-width: none;
+	height: auto;
+	opacity: 0.75;
+	pointer-events: none;
+	user-select: none;
+}
+
+.fsg-testimonial__eyebrow {
+	position: relative;
+	margin-bottom: 28px;
+	color: var(--fsg-ink);
+}
+
+/* Quote and attribution share this width so the right-aligned
+ * attribution lines up with the quote, not the card. */
+.fsg-testimonial__quote {
+	position: relative;
+	max-width: 32ch;
+	margin: 0;
+	font-size: clamp(24px, 3vw, 38px);
+}
+
+.fsg-testimonial__quote blockquote {
+	margin: 0;
+}
+
+.fsg-testimonial__quote blockquote p {
+	margin: 0;
+	font-size: 1em;
+	font-weight: 500;
+	line-height: 1.22;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+.fsg-testimonial__quote figcaption {
+	margin-top: 32px;
+	font-size: 15px;
+	font-weight: 500;
+	color: rgba(16, 24, 33, 0.68);
+	text-align: right;
 }
 
 .fsg-cases {
