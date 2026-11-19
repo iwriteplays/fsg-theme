@@ -2,8 +2,8 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "fsg/contact-form",
-	"title": "Contact form",
-	"description": "Intro and email address beside the contact form.",
+	"title": "Form",
+	"description": "Intro and email address beside a Fluent Forms form (Contact or Talent Intake).",
 	"category": "fsg",
 	"icon": "email",
 	"keywords": [

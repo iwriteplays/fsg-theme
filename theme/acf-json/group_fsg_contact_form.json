@@ -1,7 +1,29 @@
 {
     "key": "group_fsg_contact_form",
-    "title": "Block: Contact form",
+    "title": "Block: Form",
     "fields": [
+        {
+            "key": "field_fsg_contact_form_form",
+            "label": "Form",
+            "name": "form",
+            "type": "select",
+            "instructions": "Which Fluent Forms form to show. Defaults to the Contact form.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {},
+            "default_value": false,
+            "return_format": "value",
+            "multiple": 0,
+            "allow_null": 1,
+            "ui": 0,
+            "ajax": 0,
+            "placeholder": ""
+        },
         {
             "key": "field_fsg_contact_form_intro",
             "label": "Intro",
@@ -26,7 +48,7 @@
             "label": "Email address",
             "name": "email",
             "type": "email",
-            "instructions": "",
+            "instructions": "Optional. Shown under the intro.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {

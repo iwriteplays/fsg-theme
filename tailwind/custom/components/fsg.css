@@ -665,44 +665,160 @@ ul.fsg-grid {
 	grid-column: 7 / span 6;
 }
 
-.fsg-form__field {
+.fsg-form a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------
+ * Fluent Forms inside .fsg-form
+ *
+ * Fluent Forms' default visual theme is switched off (inc/forms.php); its
+ * structural stylesheet stays. Field values match the comp's form; error,
+ * select, checkbox and confirmation styles extend it in the same language.
+ * ------------------------------------------------------------------ */
+
+.fsg-form .fluentform .ff-el-group {
 	margin-bottom: 24px;
 }
 
-.fsg-form__field label {
+.fsg-form .fluentform .ff-el-input--label {
 	display: block;
-	font-size: 14px;
-	font-weight: 500;
 	margin-bottom: 8px;
 }
 
-.fsg-form__field input,
-.fsg-form__field textarea {
+.fsg-form .fluentform .ff-el-input--label label {
+	display: block;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: normal;
+	color: inherit;
+}
+
+.fsg-form .fluentform .ff-el-form-control {
+	display: block;
 	width: 100%;
+	height: auto;
 	box-sizing: border-box;
 	border: 1px solid var(--fsg-ink);
 	border-radius: 6px;
-	background: var(--fsg-white);
+	background-color: var(--fsg-white);
 	/* The comp leaves typed text at the browser default (black). */
 	color: #000;
 	font: inherit;
 	font-size: 17px;
+	line-height: normal;
 	padding: 14px 16px;
+	box-shadow: none;
 }
 
-.fsg-form__field textarea {
+.fsg-form .fluentform textarea.ff-el-form-control {
 	resize: vertical;
+	min-height: 0;
 }
 
-.fsg-form__submit {
+.fsg-form .fluentform select.ff-el-form-control {
+	appearance: none;
+	padding-right: 48px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23101821' stroke-width='1.5'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 18px center;
+}
+
+.fsg-form .fluentform .ff-el-form-control:focus {
+	border-color: var(--fsg-ink);
+}
+
+.fsg-form .fluentform .ff-el-form-control:focus-visible,
+.fsg-form .fluentform input[type="checkbox"]:focus-visible,
+.fsg-form .fluentform .ff-btn-submit:focus-visible {
+	outline: 2px solid var(--fsg-ink);
+	outline-offset: 2px;
+}
+
+/* Checkbox groups and the consent checkbox. */
+.fsg-form .fluentform .ff-el-form-check {
+	margin-bottom: 10px;
+}
+
+.fsg-form .fluentform .ff-el-form-check-label,
+.fsg-form .fluentform .ff-el-tc label {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 16px;
+	line-height: 1.45;
+	cursor: pointer;
+}
+
+.fsg-form .fluentform input[type="checkbox"] {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	margin: 2px 0 0;
+	accent-color: var(--fsg-ink);
+}
+
+.fsg-form .fsg-form__consent-intro {
+	margin: 8px 0 24px;
+	font-size: 15px;
+	line-height: 1.55;
+	color: var(--fsg-muted);
+}
+
+/* Errors: #B3261E is 6.5:1 on white. */
+.fsg-form .fluentform .ff-el-is-error .ff-el-form-control {
+	border-color: #b3261e;
+}
+
+.fsg-form .fluentform .error,
+.fsg-form .fluentform .text-danger {
+	margin-top: 6px;
+	font-size: 14px;
+	line-height: 1.4;
+	color: #b3261e;
+}
+
+.fsg-form .fluentform .ff-errors-in-stack {
+	margin-top: 16px;
+}
+
+/* Submit: the comp's pink pill. */
+.fsg-form .fluentform .ff_submit_btn_wrapper {
+	margin-bottom: 0;
+}
+
+.fsg-form .fluentform .ff-btn-submit {
 	border: 0;
 	background: var(--fsg-pink);
 	color: var(--fsg-ink);
 	font: inherit;
 	font-size: 16px;
 	font-weight: 500;
+	line-height: normal;
 	padding: 16px 32px;
 	border-radius: 999px;
+	box-shadow: none;
+}
+
+.fsg-form .fluentform .ff-btn-submit:hover {
+	opacity: 0.85;
+}
+
+.fsg-form .fluentform .ff-btn-submit:disabled {
+	opacity: 0.6;
+}
+
+/* Confirmation shown in place of the form after a successful send. */
+.fsg-form .ff-message-success {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	font-size: 21px;
+	line-height: 1.45;
+	color: inherit;
 }
 
 /* ---------------------------------------------------------------------

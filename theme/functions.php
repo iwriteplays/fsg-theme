@@ -262,3 +262,8 @@ require get_template_directory() . '/inc/flaps.php';
  * ACF blocks for the homepage sections.
  */
 require get_template_directory() . '/inc/blocks.php';
+
+/**
+ * Fluent Forms → Airtable.
+ */
+require get_template_directory() . '/inc/forms.php';

@@ -1,0 +1,305 @@
+<?php
+/**
+ * Fluent Forms → Airtable
+ *
+ * Per the client's privacy requirements:
+ * - Each form sends to the client's Airtable base.
+ * - Airtable holds the only copy: the Fluent Forms entry is deleted once the
+ *   record is created.
+ * - Notification emails link to the Airtable record instead of including the
+ *   submitted answers.
+ *
+ * Forms are created by `scripts/create-forms.php`, which tags each with an
+ * Airtable target in form meta `fsg_airtable_target`.
+ *
+ * Configuration, in wp-config.php:
+ *
+ *     define( 'FSG_AIRTABLE_TOKEN', '…' );   // Required. Airtable personal access token
+ *                                           // with data.records:write on this base.
+ *     define( 'FSG_FORM_NOTIFY_TO', '…' );   // Optional. Comma-separated recipients;
+ *                                           // defaults to hello@futuresystemsgroup.com.
+ *
+ * If the push fails (no token, Airtable down, a field rejected), the entry is
+ * kept in Fluent Forms and the notification says so, so nothing is lost.
+ *
+ * @package fsg
+ */
+
+/**
+ * Airtable base for website intake.
+ */
+const FSG_AIRTABLE_BASE = 'YOUR_BASE_ID';
+
+/**
+ * Airtable targets: table, what to call it in emails, and how each Airtable
+ * column is filled from the form. Column names must match Airtable exactly.
+ *
+ * Map values are a Fluent Forms input name, or array( input name, type ) where
+ * type is `list` (multiple select), `number`, or `bool` (checkbox).
+ *
+ * @return array
+ */
+function fsg_airtable_targets() {
+	return array(
+		'contact_inquiries' => array(
+			'table' => 'YOUR_TABLE_ID',
+			'label' => 'contact inquiry',
+			'map'   => array(
+				'Name'              => 'name',
+				'Email'             => 'email',
+				'Organization'      => 'organization',
+				'Organization type' => 'organization_type',
+				'How can we help'   => 'message',
+			),
+		),
+		'talent_intake'     => array(
+			'table' => 'YOUR_TABLE_ID',
+			'label' => 'talent network profile',
+			'map'   => array(
+				'Full name'                 => 'full_name',
+				'Email'                     => 'email',
+				'LinkedIn URL'              => 'linkedin_url',
+				'Portfolio or other link'   => 'portfolio_url',
+				'City and state'            => 'city_state',
+				'Primary area'              => 'primary_area',
+				'Other areas'               => array( 'other_areas', 'list' ),
+				'Seniority'                 => 'seniority',
+				'Years of experience'       => array( 'years_experience', 'number' ),
+				'Availability'              => array( 'availability', 'list' ),
+				'Work location'             => array( 'work_location', 'list' ),
+				'Earliest start'            => 'earliest_start',
+				'How did you hear about us' => 'heard_about',
+				'Companies not to contact'  => 'companies_not_to_contact',
+				'Consent'                   => array( 'consent', 'bool' ),
+			),
+		),
+	);
+}
+
+/**
+ * Returns the Airtable target for a Fluent Forms form, if it has one.
+ *
+ * @param int $form_id Form ID.
+ * @return array|null Target settings plus its `key`.
+ */
+function fsg_airtable_target_for_form( $form_id ) {
+	if ( ! class_exists( '\FluentForm\App\Models\FormMeta' ) ) {
+		return null;
+	}
+	$key     = \FluentForm\App\Models\FormMeta::retrieve( 'fsg_airtable_target', $form_id );
+	$targets = fsg_airtable_targets();
+	return ( is_string( $key ) && isset( $targets[ $key ] ) ) ? array_merge( $targets[ $key ], array( 'key' => $key ) ) : null;
+}
+
+/**
+ * Builds the Airtable `fields` object from submitted form data.
+ *
+ * @param array $map       Airtable column => input name or array( input, type ).
+ * @param array $form_data Submitted data keyed by input name.
+ * @return array
+ */
+function fsg_airtable_fields( $map, $form_data ) {
+	$fields = array();
+	foreach ( $map as $column => $source ) {
+		list( $input, $type ) = is_array( $source ) ? $source : array( $source, 'text' );
+		$value                = isset( $form_data[ $input ] ) ? $form_data[ $input ] : null;
+		if ( null === $value || '' === $value || array() === $value ) {
+			continue;
+		}
+		switch ( $type ) {
+			case 'list':
+				$fields[ $column ] = array_values( array_filter( (array) $value, 'strlen' ) );
+				break;
+			case 'number':
+				$fields[ $column ] = is_numeric( $value ) ? 0 + $value : null;
+				break;
+			case 'bool':
+				$fields[ $column ] = true;
+				break;
+			default:
+				$fields[ $column ] = is_array( $value ) ? implode( ', ', $value ) : (string) $value;
+		}
+		if ( null === $fields[ $column ] ) {
+			unset( $fields[ $column ] );
+		}
+	}
+	$fields['Submitted'] = gmdate( 'Y-m-d\TH:i:s.000\Z' );
+	return $fields;
+}
+
+/**
+ * Creates one Airtable record.
+ *
+ * @param string $table  Table ID.
+ * @param array  $fields Record fields.
+ * @return string|WP_Error Record ID.
+ */
+function fsg_airtable_create_record( $table, $fields ) {
+	if ( ! defined( 'FSG_AIRTABLE_TOKEN' ) || ! FSG_AIRTABLE_TOKEN ) {
+		return new WP_Error( 'fsg_airtable_no_token', 'FSG_AIRTABLE_TOKEN is not set in wp-config.php.' );
+	}
+
+	$response = wp_remote_post(
+		sprintf( 'https://api.airtable.com/v0/%s/%s', FSG_AIRTABLE_BASE, $table ),
+		array(
+			'timeout' => 15,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . FSG_AIRTABLE_TOKEN,
+				'Content-Type'  => 'application/json',
+			),
+			'body'    => wp_json_encode( array( 'fields' => $fields ) ),
+		)
+	);
+	if ( is_wp_error( $response ) ) {
+		return $response;
+	}
+
+	$code = wp_remote_retrieve_response_code( $response );
+	$body = json_decode( wp_remote_retrieve_body( $response ), true );
+	if ( 200 !== $code || empty( $body['id'] ) ) {
+		$message = isset( $body['error']['message'] ) ? $body['error']['message'] : ( isset( $body['error'] ) && is_string( $body['error'] ) ? $body['error'] : 'Unexpected response' );
+		return new WP_Error( 'fsg_airtable_http_' . $code, sprintf( 'Airtable returned %d: %s', $code, $message ) );
+	}
+
+	return $body['id'];
+}
+
+/**
+ * Notification recipients.
+ *
+ * @return string[]
+ */
+function fsg_form_notify_recipients() {
+	$to = defined( 'FSG_FORM_NOTIFY_TO' ) && FSG_FORM_NOTIFY_TO ? FSG_FORM_NOTIFY_TO : 'hello@futuresystemsgroup.com';
+	return array_filter( array_map( 'trim', explode( ',', $to ) ), 'is_email' );
+}
+
+/**
+ * Pushes a submission to Airtable, emails a link, and drops the local copy.
+ *
+ * @param int                         $entry_id  Fluent Forms entry ID.
+ * @param array                       $form_data Submitted data keyed by input name.
+ * @param \FluentForm\App\Models\Form $form      Form.
+ */
+function fsg_send_submission_to_airtable( $entry_id, $form_data, $form ) {
+	$target = fsg_airtable_target_for_form( $form->id );
+	if ( ! $target ) {
+		return;
+	}
+
+	$record = fsg_airtable_create_record( $target['table'], fsg_airtable_fields( $target['map'], $form_data ) );
+
+	if ( is_wp_error( $record ) ) {
+		$subject = sprintf( 'New %s (not saved to Airtable)', $target['label'] );
+		$body    = sprintf(
+			"A new %s came in through the website, but it couldn't be sent to Airtable:\n\n%s\n\nIt's saved in WordPress instead:\n%s\n",
+			$target['label'],
+			$record->get_error_message(),
+			admin_url( sprintf( 'admin.php?page=fluent_forms&route=entries&form_id=%d#/entries/%d', $form->id, $entry_id ) )
+		);
+		error_log( sprintf( '[fsg] Airtable push failed for form %d entry %d: %s', $form->id, $entry_id, $record->get_error_message() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+	} else {
+		$subject = sprintf( 'New %s', $target['label'] );
+		$body    = sprintf(
+			"A new %s came in through the website.\n\nView it in Airtable:\n%s\n",
+			$target['label'],
+			sprintf( 'https://airtable.com/%s/%s/%s', FSG_AIRTABLE_BASE, $target['table'], $record )
+		);
+
+		// Airtable holds the only copy. Delete at shutdown, after Fluent Forms
+		// has finished with the entry for this request.
+		$form_id = (int) $form->id;
+		add_action(
+			'shutdown',
+			function () use ( $entry_id, $form_id ) {
+				\FluentForm\App\Models\Submission::remove( array( $entry_id ), $form_id );
+			}
+		);
+	}
+
+	$recipients = fsg_form_notify_recipients();
+	if ( $recipients ) {
+		wp_mail( $recipients, $subject, $body );
+	}
+}
+add_action( 'fluentform/submission_inserted', 'fsg_send_submission_to_airtable', 20, 3 );
+
+/**
+ * Swaps the {fsg_privacy_url} placeholder in form HTML for the Privacy Policy
+ * page URL (Settings → Privacy).
+ *
+ * @param string $html Field HTML.
+ * @return string
+ */
+function fsg_form_privacy_url( $html ) {
+	if ( false === strpos( $html, '{fsg_privacy_url}' ) ) {
+		return $html;
+	}
+	$url = get_privacy_policy_url();
+	return str_replace( '{fsg_privacy_url}', esc_url( $url ? $url : '#' ), $html );
+}
+add_filter( 'fluentform/rendering_field_html_custom_html', 'fsg_form_privacy_url' );
+
+/*
+ * Fluent Forms' default visual theme fights the comp's form styling; keep only
+ * its structural stylesheet and style fields in tailwind/custom/components.
+ */
+add_filter( 'fluentform/load_default_public', '__return_false' );
+
+/**
+ * Loads Fluent Forms' structural styles in the block editor canvas so form
+ * previews in blocks match the front end.
+ */
+function fsg_enqueue_form_editor_styles() {
+	if ( is_admin() && defined( 'FLUENTFORM_VERSION' ) ) {
+		wp_enqueue_style( 'fsg-fluent-forms-editor', plugins_url( 'fluentform/assets/css/fluent-forms-public.css' ), array(), FLUENTFORM_VERSION );
+	}
+}
+add_action( 'enqueue_block_assets', 'fsg_enqueue_form_editor_styles' );
+
+/**
+ * Lists Fluent Forms forms in the Form block's "Form" picker.
+ *
+ * @param array $field ACF field.
+ * @return array
+ */
+function fsg_form_picker_choices( $field ) {
+	$field['choices'] = array();
+	if ( class_exists( '\FluentForm\App\Models\Form' ) ) {
+		foreach ( \FluentForm\App\Models\Form::orderBy( 'id', 'ASC' )->get( array( 'id', 'title' ) ) as $form ) {
+			$field['choices'][ (string) $form->id ] = sprintf( '%s (#%d)', $form->title, $form->id );
+		}
+	}
+	return $field;
+}
+add_filter( 'acf/load_field/key=field_fsg_contact_form_form', 'fsg_form_picker_choices' );
+
+/**
+ * Returns the form ID for a Form block: the picked form, or the Contact form.
+ *
+ * @param mixed $picked Picked form ID.
+ * @return int
+ */
+function fsg_form_block_form_id( $picked ) {
+	if ( $picked ) {
+		return (int) $picked;
+	}
+	if ( ! class_exists( '\FluentForm\App\Models\FormMeta' ) ) {
+		return 0;
+	}
+	$meta = \FluentForm\App\Models\FormMeta::where( 'meta_key', 'fsg_airtable_target' )->where( 'value', 'contact_inquiries' )->orderBy( 'form_id', 'ASC' )->first();
+	return $meta ? (int) $meta->form_id : 0;
+}
+
+/**
+ * Turns on Fluent Forms' honeypot spam check for the FSG forms, whatever the
+ * global setting, so it ships with the theme.
+ *
+ * @param bool     $enabled Global honeypot status.
+ * @param int|bool $form_id Form ID.
+ * @return bool
+ */
+function fsg_form_honeypot( $enabled, $form_id ) {
+	return $enabled || ( $form_id && fsg_airtable_target_for_form( $form_id ) );
+}
+add_filter( 'fluentform/honeypot_status', 'fsg_form_honeypot', 10, 2 );
