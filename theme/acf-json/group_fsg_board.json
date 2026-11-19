@@ -1,0 +1,63 @@
+{
+    "key": "group_fsg_board",
+    "title": "Block: Split-flap board",
+    "fields": [
+        {
+            "key": "field_fsg_board_heading",
+            "label": "Headline (read by screen readers)",
+            "name": "heading",
+            "type": "text",
+            "instructions": "Screen readers read this instead of the tiles, so keep it in sync with the board.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_fsg_board_tiles",
+            "label": "Board tiles",
+            "name": "tiles",
+            "type": "text",
+            "instructions": "One tile per character. Put a color in square brackets for a blank colored tile: [pink] [blue] [orange] [purple] [deep-blue] [ink]. Spaces only separate words; they are not tiles. The board is 12 tiles wide, so the total must be a multiple of 12.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "fsg/board"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Fields for the fsg/board block.",
+    "show_in_rest": 0,
+    "modified": 1795046400
+}

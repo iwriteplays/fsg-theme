@@ -1,0 +1,128 @@
+{
+    "key": "group_fsg_stats",
+    "title": "Block: Stats",
+    "fields": [
+        {
+            "key": "field_fsg_stats_stats",
+            "label": "Stats",
+            "name": "stats",
+            "type": "repeater",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_fsg_stats_stats_caption",
+            "button_label": "Add stat",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_fsg_stats_stats_before",
+                    "label": "Number",
+                    "name": "before",
+                    "type": "text",
+                    "instructions": "e.g. 20+",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_fsg_stats_stats"
+                },
+                {
+                    "key": "field_fsg_stats_stats_after",
+                    "label": "Becomes",
+                    "name": "after",
+                    "type": "text",
+                    "instructions": "Optional, e.g. 15",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_fsg_stats_stats"
+                },
+                {
+                    "key": "field_fsg_stats_stats_highlight",
+                    "label": "Pink",
+                    "name": "highlight",
+                    "type": "true_false",
+                    "instructions": "Use pink for the last number.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "message": "Pink tiles",
+                    "default_value": 0,
+                    "ui": 1,
+                    "ui_on_text": "",
+                    "ui_off_text": "",
+                    "parent_repeater": "field_fsg_stats_stats"
+                },
+                {
+                    "key": "field_fsg_stats_stats_caption",
+                    "label": "Caption",
+                    "name": "caption",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_fsg_stats_stats"
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "fsg/stats"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Fields for the fsg/stats block.",
+    "show_in_rest": 0,
+    "modified": 1795046400
+}

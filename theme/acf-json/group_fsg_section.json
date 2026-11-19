@@ -1,0 +1,134 @@
+{
+    "key": "group_fsg_section",
+    "title": "Block: Section",
+    "fields": [
+        {
+            "key": "field_fsg_section_background",
+            "label": "Background",
+            "name": "background",
+            "type": "select",
+            "instructions": "White and dark bands run edge to edge; warm paper blends into the page.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "paper": "Warm paper",
+                "white": "White band",
+                "dark": "Dark band"
+            },
+            "default_value": "white",
+            "return_format": "value",
+            "multiple": 0,
+            "allow_null": 0,
+            "ui": 0,
+            "ajax": 0,
+            "placeholder": ""
+        },
+        {
+            "key": "field_fsg_section_space_above",
+            "label": "Space above",
+            "name": "space_above",
+            "type": "select",
+            "instructions": "Use Reduced for the first section after the hero. Dark bands always sit flush.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "default": "Default",
+                "reduced": "Reduced",
+                "none": "None"
+            },
+            "default_value": "default",
+            "return_format": "value",
+            "multiple": 0,
+            "allow_null": 0,
+            "ui": 0,
+            "ajax": 0,
+            "placeholder": ""
+        },
+        {
+            "key": "field_fsg_section_eyebrow",
+            "label": "Eyebrow",
+            "name": "eyebrow",
+            "type": "text",
+            "instructions": "Small label above the headline.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_fsg_section_heading",
+            "label": "Headline",
+            "name": "heading",
+            "type": "text",
+            "instructions": "Leave empty for a section without a visible headline, like one that opens with a split-flap board.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
+        },
+        {
+            "key": "field_fsg_section_lede",
+            "label": "Intro",
+            "name": "lede",
+            "type": "textarea",
+            "instructions": "Optional. Shown to the right of the headline on desktop.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "rows": 3,
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "fsg/section"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Fields for the fsg/section block.",
+    "show_in_rest": 0,
+    "modified": 1795046400
+}

@@ -1,14 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "fsg/people",
-	"title": "Our people",
-	"description": "Headline and the expertise card.",
+	"name": "fsg/contact-form",
+	"title": "Contact form",
+	"description": "Intro and email address beside the contact form.",
 	"category": "fsg",
-	"icon": "groups",
+	"icon": "email",
 	"keywords": [
-		"fsg",
-		"section"
+		"fsg"
 	],
 	"textdomain": "fsg",
 	"acf": {
@@ -16,18 +15,12 @@
 		"renderTemplate": "render.php",
 		"blockVersion": 3
 	},
+	"parent": [
+		"fsg/section"
+	],
 	"supports": {
-		"align": [
-			"full"
-		],
 		"anchor": true,
 		"html": false,
 		"customClassName": true
-	},
-	"attributes": {
-		"align": {
-			"type": "string",
-			"default": "full"
-		}
 	}
 }

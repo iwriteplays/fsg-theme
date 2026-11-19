@@ -43,29 +43,17 @@
 	gap: 0 48px;
 }
 
-/* Plain sections on warm paper (Approach, People). */
-.fsg-section {
-	padding-top: 144px;
+/* Grid column spans for items inside .fsg-grid. */
+.fsg-span-3 {
+	grid-column: span 3;
 }
 
-/* White bands (Partners, Track record, Contact). */
-.fsg-band {
-	margin-top: 144px;
-	background: var(--fsg-white);
-	padding: 120px 0;
-	border-top: 1px solid var(--fsg-rule);
-	border-bottom: 1px solid var(--fsg-rule);
+.fsg-span-4 {
+	grid-column: span 4;
 }
 
-.fsg-band--partners {
-	margin-top: 96px;
-}
-
-/* Dark band (Services). */
-.fsg-band-dark {
-	background: var(--fsg-ink);
-	color: var(--fsg-white);
-	padding: 120px 0 128px;
+.fsg-span-6 {
+	grid-column: span 6;
 }
 
 /* ---------------------------------------------------------------------
@@ -111,8 +99,9 @@
 	text-wrap: pretty;
 }
 
-.fsg-band-dark .fsg-lede,
-.fsg-band-dark .fsg-body {
+.fsg-section--dark .fsg-lede,
+.fsg-section--dark .fsg-body,
+.fsg-section--dark .fsg-stat__caption {
 	color: var(--fsg-muted-on-dark);
 }
 
@@ -406,51 +395,129 @@
 }
 
 /* ---------------------------------------------------------------------
- * Card rows (Partners, Services, Approach, Case studies)
+ * Section (fsg/section)
+ *
+ * A full-width band holding an optional head and content blocks. The
+ * background sets the band's own spacing; "space above" tightens it (the
+ * comp uses Reduced for the first band after the hero).
  * ------------------------------------------------------------------ */
 
-.fsg-cards {
-	margin-top: 80px;
+.fsg-section--paper {
+	padding-top: 144px;
 }
 
-.fsg-cards--services {
+.fsg-section--white {
+	margin-top: 144px;
+	background: var(--fsg-white);
+	padding: 120px 0;
+	border-top: 1px solid var(--fsg-rule);
+	border-bottom: 1px solid var(--fsg-rule);
+}
+
+.fsg-section--dark {
+	background: var(--fsg-ink);
+	color: var(--fsg-white);
+	padding: 120px 0 128px;
+}
+
+.fsg-section--paper.fsg-section--space-reduced {
+	padding-top: 96px;
+}
+
+.fsg-section--white.fsg-section--space-reduced {
 	margin-top: 96px;
 }
 
-.fsg-card-3 {
-	grid-column: span 3;
+.fsg-section--paper.fsg-section--space-none {
+	padding-top: 0;
 }
 
-.fsg-card-4 {
-	grid-column: span 4;
+.fsg-section--white.fsg-section--space-none {
+	margin-top: 0;
 }
 
-ol.fsg-cards {
+/* Eyebrow with no visible headline (e.g. above a split-flap board). */
+.fsg-section__eyebrow {
+	margin-bottom: 28px;
+}
+
+/* ---------------------------------------------------------------------
+ * Content blocks inside a section
+ *
+ * Each block carries its own space above, taken from the comp. With no
+ * visible section headline, the first block sits flush instead.
+ * ------------------------------------------------------------------ */
+
+.fsg-card-grid,
+.fsg-stats {
+	margin-top: 80px;
+}
+
+.fsg-card-grid--tiles,
+.fsg-list-card {
+	margin-top: 96px;
+}
+
+.fsg-card-grid--labeled {
+	margin-top: 112px;
+}
+
+.fsg-quote {
+	margin-top: 128px;
+}
+
+.fsg-board-block {
+	margin-top: 80px;
+}
+
+.fsg-contact-form {
+	margin-top: 72px;
+}
+
+/* Front end: the body wraps the blocks directly. Editor: each block sits
+ * in a .wp-block wrapper inside the body. */
+.fsg-section--no-heading .fsg-section__body > .fsg-part:first-child,
+.fsg-section--no-heading .fsg-section__body .wp-block:first-child > .fsg-part {
+	margin-top: 0;
+}
+
+/* ---------------------------------------------------------------------
+ * Card grid (fsg/card-grid)
+ * ------------------------------------------------------------------ */
+
+.fsg-grid--cards {
+	row-gap: 40px;
+}
+
+ol.fsg-grid,
+ul.fsg-grid {
 	list-style: none;
 	padding: 0;
-	margin-bottom: 0;
+	margin: 0;
 }
 
-.fsg-service__tile {
+.fsg-card-grid__label {
+	margin-bottom: 28px;
+}
+
+.fsg-card__tile {
 	display: flex;
 	gap: 6px;
 	margin-bottom: 28px;
 }
 
-.fsg-service__link {
+.fsg-card__link {
 	display: inline-block;
 	margin-top: 20px;
 	font-size: 15px;
-	color: var(--fsg-white);
 }
 
 /* ---------------------------------------------------------------------
- * Track record: stats, testimonial, case studies
+ * Stats (fsg/stats)
  * ------------------------------------------------------------------ */
 
 .fsg-stats {
 	gap: 64px 32px;
-	margin-top: 80px;
 }
 
 .fsg-stats > * {
@@ -465,11 +532,11 @@ ol.fsg-cards {
 	max-width: 34ch;
 }
 
-.fsg-testimonial {
-	margin-top: 128px;
-}
+/* ---------------------------------------------------------------------
+ * Quote (fsg/quote)
+ * ------------------------------------------------------------------ */
 
-.fsg-testimonial__card {
+.fsg-quote__card {
 	grid-column: 1 / span 12;
 	position: relative;
 	overflow: hidden;
@@ -480,7 +547,7 @@ ol.fsg-cards {
 }
 
 /* Brandmark watermark: oversized and cropped by the card edge on purpose. */
-.fsg-testimonial__mark {
+.fsg-quote__mark {
 	position: absolute;
 	bottom: clamp(-104px, -6.5vw, -52px);
 	right: clamp(-104px, -6.5vw, -52px);
@@ -492,7 +559,7 @@ ol.fsg-cards {
 	user-select: none;
 }
 
-.fsg-testimonial__eyebrow {
+.fsg-quote__eyebrow {
 	position: relative;
 	margin-bottom: 28px;
 	color: var(--fsg-ink);
@@ -500,18 +567,18 @@ ol.fsg-cards {
 
 /* Quote and attribution share this width so the right-aligned
  * attribution lines up with the quote, not the card. */
-.fsg-testimonial__quote {
+.fsg-quote__figure {
 	position: relative;
 	max-width: 32ch;
 	margin: 0;
 	font-size: clamp(24px, 3vw, 38px);
 }
 
-.fsg-testimonial__quote blockquote {
+.fsg-quote__figure blockquote {
 	margin: 0;
 }
 
-.fsg-testimonial__quote blockquote p {
+.fsg-quote__figure blockquote p {
 	margin: 0;
 	font-size: 1em;
 	font-weight: 500;
@@ -520,7 +587,7 @@ ol.fsg-cards {
 	text-wrap: balance;
 }
 
-.fsg-testimonial__quote figcaption {
+.fsg-quote__figure figcaption {
 	margin-top: 32px;
 	font-size: 15px;
 	font-weight: 500;
@@ -528,30 +595,18 @@ ol.fsg-cards {
 	text-align: right;
 }
 
-.fsg-cases {
-	margin-top: 112px;
-}
-
-.fsg-cases .fsg-eyebrow {
-	margin-bottom: 28px;
-}
-
-.fsg-cases .fsg-grid {
-	gap: 40px 48px;
-}
-
 /* ---------------------------------------------------------------------
- * People / expertise card
+ * List card (fsg/list-card)
  * ------------------------------------------------------------------ */
 
-.fsg-expertise {
-	margin-top: 96px;
+.fsg-list-card {
 	background: var(--fsg-white);
+	color: var(--fsg-ink);
 	border-radius: 6px;
 	padding: 56px 56px 20px;
 }
 
-.fsg-expertise__intro {
+.fsg-list-card__intro {
 	margin: 16px 0 0;
 	font-size: 30px;
 	font-weight: 500;
@@ -560,54 +615,47 @@ ol.fsg-cards {
 	max-width: 30ch;
 }
 
-.fsg-expertise__list {
-	list-style: none;
-	padding: 0;
+/* Two classes to outrank the ul.fsg-grid reset. */
+.fsg-list-card .fsg-list-card__list {
 	margin: 48px 0 0;
 }
 
-.fsg-expertise__list > li {
-	grid-column: span 4;
+.fsg-list-card__list > li {
 	margin-bottom: 36px;
 }
 
-.fsg-expertise__lane {
+.fsg-list-card__title {
 	margin: 0;
 	font-size: 18px;
 	font-weight: 500;
 }
 
-.fsg-expertise__detail {
+.fsg-list-card__detail {
 	margin: 6px 0 0;
 	font-size: 15px;
 	line-height: 1.45;
 	color: var(--fsg-muted);
 }
 
-.fsg-expertise__note {
+.fsg-list-card__note {
 	margin: 0 0 36px;
 	font-size: 18px;
 	font-weight: 500;
 }
 
 /* ---------------------------------------------------------------------
- * Contact
+ * Contact form (fsg/contact-form)
  * ------------------------------------------------------------------ */
 
-.fsg-contact__eyebrow {
-	margin-bottom: 28px;
-}
-
-.fsg-contact__row {
-	margin-top: 72px;
+.fsg-contact-form {
 	align-items: start;
 }
 
-.fsg-contact__intro {
+.fsg-contact-form__intro {
 	grid-column: 1 / span 5;
 }
 
-.fsg-contact__email {
+.fsg-contact-form__email {
 	display: inline-block;
 	margin-top: 28px;
 	font-size: 18px;
@@ -716,14 +764,12 @@ ol.fsg-cards {
 		padding-right: 20px;
 	}
 
-	.fsg-grid,
-	.fsg-cases .fsg-grid {
+	.fsg-grid {
 		grid-template-columns: minmax(0, 1fr);
 		row-gap: 36px;
 	}
 
-	.fsg-grid > *,
-	.fsg-expertise__list > li {
+	.fsg-grid > * {
 		grid-column: 1 / -1;
 	}
 
@@ -731,7 +777,7 @@ ol.fsg-cards {
 		font-size: 44px;
 	}
 
-	.fsg-section {
+	.fsg-section--paper {
 		padding-top: 96px;
 	}
 

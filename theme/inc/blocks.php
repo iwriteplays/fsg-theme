@@ -1,6 +1,12 @@
 <?php
 /**
- * ACF blocks: one block per homepage section
+ * ACF blocks
+ *
+ * - fsg/hero: the homepage hero.
+ * - fsg/section: a full-width band (paper, white, or dark) with an optional
+ *   head, holding the content blocks below via InnerBlocks.
+ * - Content blocks, only insertable inside a section: fsg/card-grid,
+ *   fsg/stats, fsg/quote, fsg/list-card, fsg/board, fsg/contact-form.
  *
  * Each block lives in `blocks/<name>/` with a `block.json` and a `render.php`.
  * Its fields are an ACF field group in `acf-json/` (location: Block is
@@ -24,6 +30,15 @@ function fsg_register_blocks() {
 add_action( 'init', 'fsg_register_blocks' );
 
 /**
+ * Content blocks a section can hold.
+ *
+ * @return string[]
+ */
+function fsg_section_allowed_blocks() {
+	return array( 'fsg/card-grid', 'fsg/stats', 'fsg/quote', 'fsg/list-card', 'fsg/board', 'fsg/contact-form' );
+}
+
+/**
  * Adds an "FSG" category to the block inserter, listed first.
  *
  * @param array $categories Block categories.
@@ -34,7 +49,7 @@ function fsg_block_categories( $categories ) {
 		$categories,
 		array(
 			'slug'  => 'fsg',
-			'title' => __( 'FSG sections', 'fsg' ),
+			'title' => __( 'FSG', 'fsg' ),
 		)
 	);
 	return $categories;
@@ -210,4 +225,4 @@ function fsg_validate_board( $valid, $value ) {
 	return $valid;
 }
 add_filter( 'acf/validate_value/key=field_fsg_hero_board_tiles', 'fsg_validate_board', 10, 2 );
-add_filter( 'acf/validate_value/key=field_fsg_contact_board_tiles', 'fsg_validate_board', 10, 2 );
+add_filter( 'acf/validate_value/key=field_fsg_board_tiles', 'fsg_validate_board', 10, 2 );

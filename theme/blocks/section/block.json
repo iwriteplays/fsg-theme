@@ -1,14 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "fsg/approach",
-	"title": "Our approach",
-	"description": "Headline and a four-step process.",
+	"name": "fsg/section",
+	"title": "Section",
+	"description": "A full-width band with an optional headline. Add card grids, stats, quotes and more inside it.",
 	"category": "fsg",
-	"icon": "editor-ol",
+	"icon": "align-wide",
 	"keywords": [
-		"fsg",
-		"section"
+		"fsg"
 	],
 	"textdomain": "fsg",
 	"acf": {
@@ -22,12 +21,21 @@
 		],
 		"anchor": true,
 		"html": false,
-		"customClassName": true
+		"customClassName": true,
+		"jsx": true
 	},
 	"attributes": {
 		"align": {
 			"type": "string",
 			"default": "full"
 		}
-	}
+	},
+	"allowedBlocks": [
+		"fsg/card-grid",
+		"fsg/stats",
+		"fsg/quote",
+		"fsg/list-card",
+		"fsg/board",
+		"fsg/contact-form"
+	]
 }

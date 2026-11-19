@@ -7,8 +7,7 @@
 	"category": "fsg",
 	"icon": "align-full-width",
 	"keywords": [
-		"fsg",
-		"section"
+		"fsg"
 	],
 	"textdomain": "fsg",
 	"acf": {

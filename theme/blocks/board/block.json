@@ -1,14 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "fsg/services",
-	"title": "Our services",
-	"description": "Dark band with a headline and three services.",
+	"name": "fsg/board",
+	"title": "Split-flap board",
+	"description": "A 12-column split-flap headline that animates when scrolled into view.",
 	"category": "fsg",
-	"icon": "admin-tools",
+	"icon": "editor-textcolor",
 	"keywords": [
-		"fsg",
-		"section"
+		"fsg"
 	],
 	"textdomain": "fsg",
 	"acf": {
@@ -16,18 +15,12 @@
 		"renderTemplate": "render.php",
 		"blockVersion": 3
 	},
+	"parent": [
+		"fsg/section"
+	],
 	"supports": {
-		"align": [
-			"full"
-		],
 		"anchor": true,
 		"html": false,
 		"customClassName": true
-	},
-	"attributes": {
-		"align": {
-			"type": "string",
-			"default": "full"
-		}
 	}
 }

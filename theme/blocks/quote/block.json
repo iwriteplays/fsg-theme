@@ -1,14 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "fsg/contact",
-	"title": "Let’s connect",
-	"description": "Closing split-flap board, intro, email, and contact form.",
+	"name": "fsg/quote",
+	"title": "Quote",
+	"description": "A partner quote on a warm card with the brandmark watermark.",
 	"category": "fsg",
-	"icon": "email",
+	"icon": "format-quote",
 	"keywords": [
-		"fsg",
-		"section"
+		"fsg"
 	],
 	"textdomain": "fsg",
 	"acf": {
@@ -16,18 +15,12 @@
 		"renderTemplate": "render.php",
 		"blockVersion": 3
 	},
+	"parent": [
+		"fsg/section"
+	],
 	"supports": {
-		"align": [
-			"full"
-		],
 		"anchor": true,
 		"html": false,
 		"customClassName": true
-	},
-	"attributes": {
-		"align": {
-			"type": "string",
-			"default": "full"
-		}
 	}
 }

@@ -1,13 +1,13 @@
 {
-    "key": "group_fsg_approach",
-    "title": "Block: Our approach",
+    "key": "group_fsg_list_card",
+    "title": "Block: List card",
     "fields": [
         {
-            "key": "field_fsg_approach_eyebrow",
-            "label": "Eyebrow",
-            "name": "eyebrow",
+            "key": "field_fsg_list_card_label",
+            "label": "Label",
+            "name": "label",
             "type": "text",
-            "instructions": "Small label above the headline.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -22,30 +22,11 @@
             "maxlength": ""
         },
         {
-            "key": "field_fsg_approach_heading",
-            "label": "Headline",
-            "name": "heading",
-            "type": "text",
-            "instructions": "",
-            "required": 1,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "placeholder": "",
-            "prepend": "",
-            "append": "",
-            "maxlength": ""
-        },
-        {
-            "key": "field_fsg_approach_lede",
+            "key": "field_fsg_list_card_intro",
             "label": "Intro",
-            "name": "lede",
+            "name": "intro",
             "type": "textarea",
-            "instructions": "Shown to the right of the headline on desktop.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -56,15 +37,15 @@
             "default_value": "",
             "placeholder": "",
             "maxlength": "",
-            "rows": 3,
+            "rows": 2,
             "new_lines": ""
         },
         {
-            "key": "field_fsg_approach_steps",
-            "label": "Steps",
-            "name": "steps",
+            "key": "field_fsg_list_card_items",
+            "label": "Items",
+            "name": "items",
             "type": "repeater",
-            "instructions": "Four fit one row on desktop.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -76,12 +57,12 @@
             "pagination": 0,
             "min": 0,
             "max": 0,
-            "collapsed": "field_fsg_approach_steps_title",
-            "button_label": "Add step",
+            "collapsed": "field_fsg_list_card_items_title",
+            "button_label": "Add item",
             "rows_per_page": 20,
             "sub_fields": [
                 {
-                    "key": "field_fsg_approach_steps_title",
+                    "key": "field_fsg_list_card_items_title",
                     "label": "Title",
                     "name": "title",
                     "type": "text",
@@ -98,13 +79,13 @@
                     "prepend": "",
                     "append": "",
                     "maxlength": "",
-                    "parent_repeater": "field_fsg_approach_steps"
+                    "parent_repeater": "field_fsg_list_card_items"
                 },
                 {
-                    "key": "field_fsg_approach_steps_body",
-                    "label": "Description",
-                    "name": "body",
-                    "type": "textarea",
+                    "key": "field_fsg_list_card_items_detail",
+                    "label": "Detail",
+                    "name": "detail",
+                    "type": "text",
                     "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
@@ -115,12 +96,31 @@
                     },
                     "default_value": "",
                     "placeholder": "",
+                    "prepend": "",
+                    "append": "",
                     "maxlength": "",
-                    "rows": 2,
-                    "new_lines": "",
-                    "parent_repeater": "field_fsg_approach_steps"
+                    "parent_repeater": "field_fsg_list_card_items"
                 }
             ]
+        },
+        {
+            "key": "field_fsg_list_card_note",
+            "label": "Closing line",
+            "name": "note",
+            "type": "text",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
         }
     ],
     "location": [
@@ -128,7 +128,7 @@
             {
                 "param": "block",
                 "operator": "==",
-                "value": "fsg/approach"
+                "value": "fsg/list-card"
             }
         ]
     ],
@@ -139,7 +139,7 @@
     "instruction_placement": "label",
     "hide_on_screen": "",
     "active": true,
-    "description": "Fields for the fsg/approach block.",
+    "description": "Fields for the fsg/list-card block.",
     "show_in_rest": 0,
     "modified": 1795046400
 }

@@ -1,14 +1,13 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "fsg/partners",
-	"title": "Our partners",
-	"description": "White band with a headline and a row of four audiences.",
+	"name": "fsg/card-grid",
+	"title": "Card grid",
+	"description": "A row of cards with a title and description, optionally with color tiles and links.",
 	"category": "fsg",
-	"icon": "groups",
+	"icon": "grid-view",
 	"keywords": [
-		"fsg",
-		"section"
+		"fsg"
 	],
 	"textdomain": "fsg",
 	"acf": {
@@ -16,18 +15,12 @@
 		"renderTemplate": "render.php",
 		"blockVersion": 3
 	},
+	"parent": [
+		"fsg/section"
+	],
 	"supports": {
-		"align": [
-			"full"
-		],
 		"anchor": true,
 		"html": false,
 		"customClassName": true
-	},
-	"attributes": {
-		"align": {
-			"type": "string",
-			"default": "full"
-		}
 	}
 }
