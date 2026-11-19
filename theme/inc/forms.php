@@ -4,8 +4,10 @@
  *
  * Per the client's privacy requirements:
  * - Each form sends to the client's Airtable base.
- * - Airtable holds the only copy: the Fluent Forms entry is deleted once the
- *   record is created.
+ * - Nothing is saved on the website: submissions are sent to Airtable from
+ *   `fluentform/before_insert_submission`, after validation and the spam
+ *   check, and the request ends there, so Fluent Forms never writes the entry
+ *   (or the visitor's IP and browser) to the database.
  * - Notification emails link to the Airtable record instead of including the
  *   submitted answers.
  *
@@ -19,8 +21,10 @@
  *     define( 'FSG_FORM_NOTIFY_TO', '…' );   // Optional. Comma-separated recipients;
  *                                           // defaults to hello@futuresystemsgroup.com.
  *
- * If the push fails (no token, Airtable down, a field rejected), the entry is
- * kept in Fluent Forms and the notification says so, so nothing is lost.
+ * If the push fails (no token, Airtable down, a field rejected), nothing is
+ * kept: the visitor sees an error asking them to try again or email instead,
+ * and FSG gets an alert. Logs and alerts carry only status codes and Airtable
+ * error types, never submitted values.
  *
  * @package fsg
  */
@@ -151,14 +155,16 @@ function fsg_airtable_create_record( $table, $fields ) {
 		)
 	);
 	if ( is_wp_error( $response ) ) {
-		return $response;
+		return new WP_Error( 'fsg_airtable_request', 'Request to Airtable failed: ' . $response->get_error_code() );
 	}
 
 	$code = wp_remote_retrieve_response_code( $response );
 	$body = json_decode( wp_remote_retrieve_body( $response ), true );
 	if ( 200 !== $code || empty( $body['id'] ) ) {
-		$message = isset( $body['error']['message'] ) ? $body['error']['message'] : ( isset( $body['error'] ) && is_string( $body['error'] ) ? $body['error'] : 'Unexpected response' );
-		return new WP_Error( 'fsg_airtable_http_' . $code, sprintf( 'Airtable returned %d: %s', $code, $message ) );
+		// Airtable's error *message* can quote submitted values, so keep only
+		// its error type (e.g. INVALID_VALUE_FOR_COLUMN).
+		$type = isset( $body['error']['type'] ) ? $body['error']['type'] : ( isset( $body['error'] ) && is_string( $body['error'] ) ? $body['error'] : 'UNEXPECTED_RESPONSE' );
+		return new WP_Error( 'fsg_airtable_http_' . $code, sprintf( 'Airtable returned %d %s', $code, sanitize_key( $type ) ) );
 	}
 
 	return $body['id'];
@@ -175,54 +181,83 @@ function fsg_form_notify_recipients() {
 }
 
 /**
- * Pushes a submission to Airtable, emails a link, and drops the local copy.
+ * Returns a form's same-page confirmation message.
  *
- * @param int                         $entry_id  Fluent Forms entry ID.
- * @param array                       $form_data Submitted data keyed by input name.
- * @param \FluentForm\App\Models\Form $form      Form.
+ * @param int $form_id Form ID.
+ * @return string
  */
-function fsg_send_submission_to_airtable( $entry_id, $form_data, $form ) {
+function fsg_form_confirmation_message( $form_id ) {
+	$settings = \FluentForm\App\Models\FormMeta::retrieve( 'formSettings', $form_id );
+	$message  = isset( $settings['confirmation']['messageToShow'] ) ? $settings['confirmation']['messageToShow'] : '';
+	return $message ? $message : __( 'Thanks. Your message has been sent.', 'fsg' );
+}
+
+/**
+ * Sends a submission to Airtable instead of saving it, then ends the request.
+ *
+ * Runs on `fluentform/before_insert_submission`, which fires after validation
+ * and the honeypot check and immediately before Fluent Forms writes the entry.
+ * Both outcomes respond to the browser and exit, so the write never happens.
+ *
+ * @param array                       $insert_data Entry Fluent Forms is about to save; `response` holds the sanitized answers.
+ * @param array                       $raw_data    Raw request data (unused: only sanitized values are sent).
+ * @param \FluentForm\App\Models\Form $form        Form.
+ */
+function fsg_send_submission_to_airtable( $insert_data, $raw_data, $form ) {
 	$target = fsg_airtable_target_for_form( $form->id );
 	if ( ! $target ) {
 		return;
 	}
 
-	$record = fsg_airtable_create_record( $target['table'], fsg_airtable_fields( $target['map'], $form_data ) );
+	$form_data  = json_decode( isset( $insert_data['response'] ) ? $insert_data['response'] : '', true );
+	$record     = fsg_airtable_create_record( $target['table'], fsg_airtable_fields( $target['map'], is_array( $form_data ) ? $form_data : array() ) );
+	$recipients = fsg_form_notify_recipients();
 
 	if ( is_wp_error( $record ) ) {
-		$subject = sprintf( 'New %s (not saved to Airtable)', $target['label'] );
-		$body    = sprintf(
-			"A new %s came in through the website, but it couldn't be sent to Airtable:\n\n%s\n\nIt's saved in WordPress instead:\n%s\n",
-			$target['label'],
-			$record->get_error_message(),
-			admin_url( sprintf( 'admin.php?page=fluent_forms&route=entries&form_id=%d#/entries/%d', $form->id, $entry_id ) )
-		);
-		error_log( sprintf( '[fsg] Airtable push failed for form %d entry %d: %s', $form->id, $entry_id, $record->get_error_message() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-	} else {
-		$subject = sprintf( 'New %s', $target['label'] );
-		$body    = sprintf(
-			"A new %s came in through the website.\n\nView it in Airtable:\n%s\n",
-			$target['label'],
-			sprintf( 'https://airtable.com/%s/%s/%s', FSG_AIRTABLE_BASE, $target['table'], $record )
-		);
-
-		// Airtable holds the only copy. Delete at shutdown, after Fluent Forms
-		// has finished with the entry for this request.
-		$form_id = (int) $form->id;
-		add_action(
-			'shutdown',
-			function () use ( $entry_id, $form_id ) {
-				\FluentForm\App\Models\Submission::remove( array( $entry_id ), $form_id );
-			}
+		error_log( sprintf( '[fsg] Airtable push failed for form %d: %s', $form->id, $record->get_error_message() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		if ( $recipients ) {
+			wp_mail(
+				$recipients,
+				sprintf( 'Website %s could not be saved', $target['label'] ),
+				sprintf(
+					"Someone tried to send a %s through the website, but it couldn't be saved to Airtable (%s).\n\nNothing was kept on the website. They were asked to try again or email hello@futuresystemsgroup.com.\n",
+					$target['label'],
+					$record->get_error_message()
+				)
+			);
+		}
+		// PLACEHOLDER copy: client to review.
+		wp_send_json(
+			array( 'errors' => __( 'Sorry, we couldn’t send that just now. Please try again in a few minutes, or email us at hello@futuresystemsgroup.com.', 'fsg' ) ),
+			422
 		);
 	}
 
-	$recipients = fsg_form_notify_recipients();
 	if ( $recipients ) {
-		wp_mail( $recipients, $subject, $body );
+		wp_mail(
+			$recipients,
+			sprintf( 'New %s', $target['label'] ),
+			sprintf(
+				"A new %s came in through the website.\n\nView it in Airtable:\n%s\n",
+				$target['label'],
+				sprintf( 'https://airtable.com/%s/%s/%s', FSG_AIRTABLE_BASE, $target['table'], $record )
+			)
+		);
 	}
+
+	// Same response shape Fluent Forms sends after saving an entry, minus the entry.
+	wp_send_json_success(
+		array(
+			'insert_id' => null,
+			'result'    => array(
+				'message' => fsg_form_confirmation_message( $form->id ),
+				'action'  => 'hide_form',
+			),
+			'error'     => '',
+		)
+	);
 }
-add_action( 'fluentform/submission_inserted', 'fsg_send_submission_to_airtable', 20, 3 );
+add_action( 'fluentform/before_insert_submission', 'fsg_send_submission_to_airtable', 20, 3 );
 
 /**
  * Swaps the {fsg_privacy_url} placeholder in form HTML for the Privacy Policy
