@@ -13,6 +13,7 @@
 
 $fsg_email   = (string) get_field( 'email' );
 $fsg_form_id = fsg_form_block_form_id( get_field( 'form' ) );
+$fsg_after   = get_field( 'after_link' );
 ?>
 
 <div<?php echo fsg_block_attrs( $block, 'fsg-part fsg-grid fsg-contact-form' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
@@ -30,5 +31,8 @@ $fsg_form_id = fsg_form_block_form_id( get_field( 'form' ) );
 			echo '<p>' . esc_html__( 'Pick a form in the block settings.', 'fsg' ) . '</p>';
 		}
 		?>
+		<?php if ( ! empty( $fsg_after['url'] ) ) : ?>
+			<p class="fsg-form__after"><?php echo fsg_get_link( $fsg_after, '', '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></p>
+		<?php endif; ?>
 	</div>
 </div>

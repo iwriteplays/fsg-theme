@@ -395,6 +395,22 @@
 }
 
 /* ---------------------------------------------------------------------
+ * Page hero (fsg/page-hero)
+ *
+ * Subpage opener: eyebrow and h1 (the section-head display size) with the
+ * intro to the right, and buttons below. Not in the comp; built from its
+ * section-head and hero-button styles.
+ * ------------------------------------------------------------------ */
+
+.fsg-page-hero {
+	padding-top: 96px;
+}
+
+.fsg-page-hero .fsg-hero__actions {
+	margin-top: 40px;
+}
+
+/* ---------------------------------------------------------------------
  * Section (fsg/section)
  *
  * A full-width band holding an optional head and content blocks. The
@@ -436,6 +452,12 @@
 	margin-top: 0;
 }
 
+/* A warm-paper section that ends the page needs its own space above the
+ * footer (white and dark bands carry bottom padding already). */
+.fsg-section--paper:last-child {
+	padding-bottom: 144px;
+}
+
 /* Eyebrow with no visible headline (e.g. above a split-flap board). */
 .fsg-section__eyebrow {
 	margin-bottom: 28px;
@@ -470,8 +492,13 @@
 	margin-top: 80px;
 }
 
-.fsg-contact-form {
+.fsg-contact-form,
+.fsg-cta {
 	margin-top: 72px;
+}
+
+.fsg-faq {
+	margin-top: 80px;
 }
 
 /* Front end: the body wraps the blocks directly. Editor: each block sits
@@ -510,6 +537,28 @@ ul.fsg-grid {
 	display: inline-block;
 	margin-top: 20px;
 	font-size: 15px;
+}
+
+/* Optional step numbers (01, 02, ...) above each card title. */
+.fsg-card__number {
+	margin: 0 0 16px;
+	font-size: 14px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	color: var(--fsg-muted);
+}
+
+.fsg-section--dark .fsg-card__number {
+	color: var(--fsg-muted-on-dark);
+}
+
+/* Optional closing line under the cards. */
+.fsg-card-grid__note {
+	margin: 56px 0 0;
+	max-width: 60ch;
+	font-size: 18px;
+	font-weight: 500;
+	line-height: 1.45;
 }
 
 /* ---------------------------------------------------------------------
@@ -822,6 +871,138 @@ ul.fsg-grid {
 }
 
 /* ---------------------------------------------------------------------
+ * FAQ (fsg/faq)
+ *
+ * Native <details> accordions: keyboard and screen-reader friendly with no
+ * script. Not in the comp; built from its h3, body and rule styles.
+ * ------------------------------------------------------------------ */
+
+.fsg-faq__list {
+	grid-column: 1 / span 8;
+	border-top: 1px solid var(--fsg-rule);
+}
+
+.fsg-faq__item {
+	border-bottom: 1px solid var(--fsg-rule);
+}
+
+.fsg-faq__item summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 24px 0;
+	cursor: pointer;
+	list-style: none;
+	font-size: 21px;
+	font-weight: 500;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+}
+
+.fsg-faq__item summary::-webkit-details-marker {
+	display: none;
+}
+
+.fsg-faq__item summary:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+
+/* Plus that turns into a minus when open. */
+.fsg-faq__icon {
+	position: relative;
+	flex: none;
+	width: 16px;
+	height: 16px;
+}
+
+.fsg-faq__icon::before,
+.fsg-faq__icon::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 16px;
+	height: 2px;
+	margin-top: -1px;
+	background: currentColor;
+	transition: transform 0.2s ease;
+}
+
+.fsg-faq__icon::after {
+	transform: rotate(90deg);
+}
+
+.fsg-faq__item[open] .fsg-faq__icon::after {
+	transform: rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fsg-faq__icon::before,
+	.fsg-faq__icon::after {
+		transition: none;
+	}
+}
+
+.fsg-faq__answer {
+	max-width: 60ch;
+	padding: 0 0 28px;
+	font-size: 16px;
+	line-height: 1.55;
+	color: var(--fsg-muted);
+}
+
+.fsg-faq__answer p {
+	margin: 0 0 12px;
+}
+
+.fsg-faq__answer > :last-child {
+	margin-bottom: 0;
+}
+
+.fsg-faq__answer a {
+	color: var(--fsg-ink);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.fsg-section--dark .fsg-faq__list,
+.fsg-section--dark .fsg-faq__item {
+	border-color: rgba(255, 255, 255, 0.16);
+}
+
+.fsg-section--dark .fsg-faq__answer {
+	color: var(--fsg-muted-on-dark);
+}
+
+.fsg-section--dark .fsg-faq__answer a {
+	color: var(--fsg-white);
+}
+
+/* ---------------------------------------------------------------------
+ * Call to action (fsg/cta)
+ * ------------------------------------------------------------------ */
+
+.fsg-cta {
+	align-items: start;
+}
+
+.fsg-cta__body {
+	grid-column: 1 / span 5;
+}
+
+.fsg-cta__body .fsg-pill {
+	margin-top: 28px;
+}
+
+/* Link under a form ("Not ready to apply? Get in touch."). */
+.fsg-form__after {
+	margin: 24px 0 0;
+	font-size: 15px;
+}
+
+/* ---------------------------------------------------------------------
  * Footer
  * ------------------------------------------------------------------ */
 
@@ -895,6 +1076,14 @@ ul.fsg-grid {
 
 	.fsg-section--paper {
 		padding-top: 96px;
+	}
+
+	.fsg-section--paper:last-child {
+		padding-bottom: 96px;
+	}
+
+	.fsg-page-hero {
+		padding-top: 56px;
 	}
 
 	.fsg-topnav a:not(:last-child) {

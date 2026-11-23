@@ -2,11 +2,12 @@
 /**
  * ACF blocks
  *
- * - fsg/hero: the homepage hero.
+ * - fsg/hero: the homepage hero. fsg/page-hero: the subpage opener.
  * - fsg/section: a full-width band (paper, white, or dark) with an optional
  *   head, holding the content blocks below via InnerBlocks.
  * - Content blocks, only insertable inside a section: fsg/card-grid,
- *   fsg/stats, fsg/quote, fsg/list-card, fsg/board, fsg/contact-form.
+ *   fsg/stats, fsg/quote, fsg/list-card, fsg/board, fsg/contact-form,
+ *   fsg/faq, fsg/cta.
  *
  * Each block lives in `blocks/<name>/` with a `block.json` and a `render.php`.
  * Its fields are an ACF field group in `acf-json/` (location: Block is
@@ -30,12 +31,22 @@ function fsg_register_blocks() {
 add_action( 'init', 'fsg_register_blocks' );
 
 /**
+ * Whether the current page is built from FSG blocks and should render full
+ * width (see page.php).
+ *
+ * @return bool
+ */
+function fsg_is_block_page() {
+	return has_block( 'fsg/page-hero' ) || has_block( 'fsg/section' ) || has_block( 'fsg/hero' );
+}
+
+/**
  * Content blocks a section can hold.
  *
  * @return string[]
  */
 function fsg_section_allowed_blocks() {
-	return array( 'fsg/card-grid', 'fsg/stats', 'fsg/quote', 'fsg/list-card', 'fsg/board', 'fsg/contact-form' );
+	return array( 'fsg/card-grid', 'fsg/stats', 'fsg/quote', 'fsg/list-card', 'fsg/board', 'fsg/contact-form', 'fsg/faq', 'fsg/cta' );
 }
 
 /**
@@ -81,13 +92,19 @@ add_filter( 'acf/settings/save_json', 'fsg_acf_json_save' );
 /**
  * Returns ACF's inline-editing attributes for a text field.
  *
- * Empty outside the editor preview, so front-end markup is unchanged.
+ * Empty outside the block editor, so front-end markup stays clean.
  *
  * @param string $field_name Field name.
  * @return string Escaped attributes, with a leading space when not empty.
  */
 function fsg_inline( $field_name ) {
 	if ( ! function_exists( 'acf_inline_text_editing_attrs' ) ) {
+		return '';
+	}
+	// ACF's block renderer flags every render as a preview, front end
+	// included, so only add the attributes for editor requests.
+	$is_editor_request = is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
+	if ( ! $is_editor_request ) {
 		return '';
 	}
 	$attrs = acf_inline_text_editing_attrs( $field_name );
@@ -169,9 +186,9 @@ function fsg_get_link( $link, $fallback, $classes, $after = '' ) {
 	$target = ! empty( $link['target'] ) ? sprintf( ' target="%s" rel="noopener"', esc_attr( $link['target'] ) ) : '';
 
 	return sprintf(
-		'<a href="%1$s" class="%2$s"%3$s>%4$s%5$s</a>',
+		'<a href="%1$s"%2$s%3$s>%4$s%5$s</a>',
 		esc_url( $url ),
-		esc_attr( $classes ),
+		$classes ? ' class="' . esc_attr( $classes ) . '"' : '',
 		$target,
 		esc_html( $title ),
 		$after

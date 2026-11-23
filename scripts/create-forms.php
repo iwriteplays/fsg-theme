@@ -159,7 +159,7 @@ $fsg_forms = array(
 	),
 	'talent_intake'     => array(
 		'title'   => 'Talent Intake',
-		'submit'  => 'Send',
+		'submit'  => 'Submit',
 		// PLACEHOLDER confirmation copy: client to replace.
 		'message' => 'Thanks. We’ve received your profile and will be in touch.',
 		'fields'  => array(

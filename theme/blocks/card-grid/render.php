@@ -3,7 +3,8 @@
  * Block: Card grid (fsg/card-grid)
  *
  * A row of title + description cards: 2, 3, or 4 per row, with optional color
- * tiles, links, a label above, and ordered-list semantics for steps.
+ * tiles, links, a label above, step numbers, a closing line, per-card anchors,
+ * and ordered-list semantics for steps.
  *
  * @package fsg
  *
@@ -17,6 +18,9 @@ $fsg_span    = 'fsg-span-' . ( 12 / $fsg_columns );
 $fsg_tiles   = (bool) get_field( 'tiles' );
 $fsg_ordered = (bool) get_field( 'ordered' );
 $fsg_label   = (string) get_field( 'label' );
+$fsg_number  = (bool) get_field( 'numbered' );
+$fsg_note    = (string) get_field( 'note' );
+$fsg_index   = 0;
 $fsg_list    = $fsg_ordered ? 'ol' : 'div';
 $fsg_item    = $fsg_ordered ? 'li' : 'div';
 
@@ -37,10 +41,12 @@ if ( '' !== $fsg_label ) {
 		<?php while ( have_rows( 'cards' ) ) : ?>
 			<?php
 			the_row();
-			$fsg_title = (string) get_sub_field( 'title' );
-			$fsg_link  = get_sub_field( 'link' );
+			$fsg_title  = (string) get_sub_field( 'title' );
+			$fsg_link   = get_sub_field( 'link' );
+			$fsg_anchor = sanitize_title( (string) get_sub_field( 'anchor' ) );
+			++$fsg_index;
 			?>
-			<<?php echo $fsg_item; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 'li' or 'div'. ?> class="<?php echo esc_attr( $fsg_span ); ?>">
+			<<?php echo $fsg_item; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 'li' or 'div'. ?> class="<?php echo esc_attr( $fsg_span ); ?>"<?php echo $fsg_anchor ? ' id="' . esc_attr( $fsg_anchor ) . '"' : ''; ?>>
 				<?php if ( $fsg_tiles ) : ?>
 					<div class="fsg-card__tile" aria-hidden="true">
 						<?php
@@ -54,6 +60,9 @@ if ( '' !== $fsg_label ) {
 						);
 						?>
 					</div>
+				<?php endif; ?>
+				<?php if ( $fsg_number ) : ?>
+					<p class="fsg-card__number" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $fsg_index ) ); ?></p>
 				<?php endif; ?>
 				<h3 class="fsg-h3"><?php echo esc_html( $fsg_title ); ?></h3>
 				<p class="fsg-body"><?php echo esc_html( get_sub_field( 'body' ) ); ?></p>
@@ -70,4 +79,7 @@ if ( '' !== $fsg_label ) {
 			</<?php echo $fsg_item; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php endwhile; ?>
 	</<?php echo $fsg_list; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<?php if ( '' !== $fsg_note ) : ?>
+		<p class="fsg-card-grid__note"<?php echo fsg_inline( 'note' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $fsg_note ); ?></p>
+	<?php endif; ?>
 </div>

@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fsg/faq",
+	"title": "FAQ",
+	"description": "Questions and answers that open and close.",
+	"category": "fsg",
+	"icon": "editor-help",
+	"keywords": [
+		"fsg"
+	],
+	"textdomain": "fsg",
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php",
+		"blockVersion": 3
+	},
+	"parent": [
+		"fsg/section"
+	],
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"customClassName": true
+	}
+}

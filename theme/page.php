@@ -12,6 +12,25 @@
  */
 
 get_header();
+
+/*
+ * Pages built from FSG blocks (a Page hero, Section or Hero) render full
+ * width, like the front page: no page title header or typography wrapper.
+ */
+if ( fsg_is_block_page() ) :
+	?>
+	<main id="main">
+		<?php
+		while ( have_posts() ) :
+			the_post();
+			the_content();
+		endwhile;
+		?>
+	</main><!-- #main -->
+	<?php
+	get_footer();
+	return;
+endif;
 ?>
 
 	<section id="primary">

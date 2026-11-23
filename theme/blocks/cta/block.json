@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fsg/cta",
+	"title": "Call to action",
+	"description": "A short intro and a pink button.",
+	"category": "fsg",
+	"icon": "megaphone",
+	"keywords": [
+		"fsg"
+	],
+	"textdomain": "fsg",
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php",
+		"blockVersion": 3
+	},
+	"parent": [
+		"fsg/section"
+	],
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"customClassName": true
+	}
+}

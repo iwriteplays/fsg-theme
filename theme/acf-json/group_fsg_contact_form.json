@@ -60,6 +60,21 @@
             "placeholder": "",
             "prepend": "",
             "append": ""
+        },
+        {
+            "key": "field_fsg_contact_form_after_link",
+            "label": "Link under the form",
+            "name": "after_link",
+            "type": "link",
+            "instructions": "Optional, e.g. “Not ready to apply? Get in touch.”",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
         }
     ],
     "location": [
@@ -80,5 +95,5 @@
     "active": true,
     "description": "Fields for the fsg/contact-form block.",
     "show_in_rest": 0,
-    "modified": 1795046400
+    "modified": 1795472247
 }

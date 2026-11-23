@@ -36,6 +36,8 @@
 		"fsg/quote",
 		"fsg/list-card",
 		"fsg/board",
-		"fsg/contact-form"
+		"fsg/contact-form",
+		"fsg/faq",
+		"fsg/cta"
 	]
 }

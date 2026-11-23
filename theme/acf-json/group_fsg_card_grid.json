@@ -86,6 +86,25 @@
             "ui_off_text": ""
         },
         {
+            "key": "field_fsg_card_grid_numbered",
+            "label": "Step numbers",
+            "name": "numbered",
+            "type": "true_false",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "Show 01, 02, 03 above each title",
+            "default_value": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        },
+        {
             "key": "field_fsg_card_grid_cards",
             "label": "Cards",
             "name": "cards",
@@ -190,8 +209,47 @@
                     },
                     "return_format": "array",
                     "parent_repeater": "field_fsg_card_grid_cards"
+                },
+                {
+                    "key": "field_fsg_card_grid_cards_anchor",
+                    "label": "Anchor",
+                    "name": "anchor",
+                    "type": "text",
+                    "instructions": "Optional. Lets other pages link straight to this card, e.g. embedded-talent → /for-clients/#embedded-talent. Lowercase letters, numbers and hyphens.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_fsg_card_grid_cards"
                 }
             ]
+        },
+        {
+            "key": "field_fsg_card_grid_note",
+            "label": "Closing line",
+            "name": "note",
+            "type": "text",
+            "instructions": "Optional. A sentence under the cards.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
         }
     ],
     "location": [
@@ -212,5 +270,5 @@
     "active": true,
     "description": "Fields for the fsg/card-grid block.",
     "show_in_rest": 0,
-    "modified": 1795046400
+    "modified": 1795472247
 }
