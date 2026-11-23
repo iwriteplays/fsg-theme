@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "fsg/page-hero",
 	"title": "Page hero",
-	"description": "Opens a subpage: eyebrow, page headline, intro and buttons.",
+	"description": "Opens a subpage: optional split-flap board, eyebrow, page headline, intro and buttons.",
 	"category": "fsg",
 	"icon": "cover-image",
 	"keywords": [

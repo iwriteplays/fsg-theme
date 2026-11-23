@@ -74,7 +74,7 @@ function fsg_board_tile_count( $tokens ) {
  *
  * @param string $ch   Settled character. Empty string for a blank tile.
  * @param array  $args {
- *     @type string $size    board|sm|lg|mini. Default board.
+ *     @type string $size    board|xs|sm|lg|mini. Default board.
  *     @type string $color   Color slug from fsg_flap_colors(). Default ink.
  *     @type bool   $animate Whether to add the data attributes the script reads. Default true.
  * }
@@ -168,7 +168,7 @@ function fsg_flap_board( $tokens, $args = array() ) {
  *
  * @param array $parts Parts in reading order.
  * @param array $args {
- *     @type string $size   sm|lg. Default lg.
+ *     @type string $size   xs|sm|lg. Default lg.
  *     @type bool   $onview Play when scrolled into view instead of on load.
  *     @type int    $delay  Ticks to wait before digits start settling.
  *     @type string $class  Extra classes for the group.

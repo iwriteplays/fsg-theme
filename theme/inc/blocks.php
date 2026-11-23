@@ -243,3 +243,4 @@ function fsg_validate_board( $valid, $value ) {
 }
 add_filter( 'acf/validate_value/key=field_fsg_hero_board_tiles', 'fsg_validate_board', 10, 2 );
 add_filter( 'acf/validate_value/key=field_fsg_board_tiles', 'fsg_validate_board', 10, 2 );
+add_filter( 'acf/validate_value/key=field_fsg_page_hero_board_tiles', 'fsg_validate_board', 10, 2 );

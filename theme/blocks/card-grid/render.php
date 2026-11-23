@@ -62,7 +62,16 @@ if ( '' !== $fsg_label ) {
 					</div>
 				<?php endif; ?>
 				<?php if ( $fsg_number ) : ?>
-					<p class="fsg-card__number" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $fsg_index ) ); ?></p>
+					<?php
+					fsg_flap_digits(
+						array( sprintf( '%02d', $fsg_index ) ),
+						array(
+							'size'   => 'xs',
+							'onview' => true,
+							'class'  => 'fsg-card__number',
+						)
+					);
+					?>
 				<?php endif; ?>
 				<h3 class="fsg-h3"><?php echo esc_html( $fsg_title ); ?></h3>
 				<p class="fsg-body"><?php echo esc_html( get_sub_field( 'body' ) ); ?></p>

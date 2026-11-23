@@ -64,7 +64,8 @@ groups = {
     text("hero", "stat_after", "After", instructions="Pink tiles, e.g. 15"),
     text("hero", "stat_caption", "Caption"),
  ]),
- "page-hero": ("Page hero", "Opens a subpage: eyebrow, page headline, intro and buttons.", "cover-image", None, [
+ "page-hero": ("Page hero", "Opens a subpage: optional split-flap board, eyebrow, page headline, intro and buttons.", "cover-image", None, [
+    text("page_hero", "board_tiles", "Board tiles (optional)", instructions="One row of 12 split-flap tiles above the headline, usually spelling the eyebrow, e.g. FOR [pink] CLIENTS [blue]. Color names in brackets are blank tiles. When set, the eyebrow is hidden visually but still read by screen readers."),
     text("page_hero", "eyebrow", "Eyebrow", instructions="Small label above the headline, e.g. For clients."),
     text("page_hero", "heading", "Headline", required=1, instructions="The page's main heading (h1)."),
     area("page_hero", "lede", "Intro"),

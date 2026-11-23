@@ -2,9 +2,9 @@
 /**
  * Block: Page hero (fsg/page-hero)
  *
- * Opens a subpage: eyebrow and h1 on the left, intro on the right, buttons
- * below. Not in the approved comp; composed from its section-head and hero
- * button styles.
+ * Opens a subpage: an optional one-row split-flap board, then eyebrow and h1
+ * on the left, intro on the right, buttons below. Not in the approved comp;
+ * composed from its board, section-head and hero button styles.
  *
  * @package fsg
  *
@@ -13,14 +13,21 @@
  */
 
 $fsg_lede      = (string) get_field( 'lede' );
+$fsg_board     = (string) get_field( 'board_tiles' );
 $fsg_primary   = get_field( 'primary_link' );
 $fsg_secondary = get_field( 'secondary_link' );
 ?>
 
-<div<?php echo fsg_block_attrs( $block, 'fsg-wrap fsg-page-hero' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<div<?php echo fsg_block_attrs( $block, 'fsg-wrap fsg-page-hero' . ( '' !== $fsg_board ? ' fsg-page-hero--board' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+	<?php if ( '' !== $fsg_board ) : ?>
+		<div class="fsg-page-hero__board">
+			<?php fsg_flap_board( fsg_parse_board( $fsg_board ) ); ?>
+		</div>
+	<?php endif; ?>
 	<div class="fsg-grid fsg-head">
 		<div class="fsg-head__title">
-			<p class="fsg-eyebrow"<?php echo fsg_inline( 'eyebrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'eyebrow' ) ); ?></p>
+			<?php // With a board, the eyebrow it echoes is kept for screen readers only. ?>
+			<p class="<?php echo esc_attr( '' !== $fsg_board ? 'sr-only' : 'fsg-eyebrow' ); ?>"<?php echo fsg_inline( 'eyebrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'eyebrow' ) ); ?></p>
 			<h1 class="fsg-h2"<?php echo fsg_inline( 'heading' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'heading' ) ); ?></h1>
 		</div>
 		<?php if ( '' !== $fsg_lede || $is_preview ) : ?>

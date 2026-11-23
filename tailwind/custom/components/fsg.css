@@ -118,8 +118,150 @@
 	font-weight: 500;
 	padding: 16px 28px;
 	border-radius: 999px;
-	background: var(--fsg-pink);
+	background-color: var(--fsg-pink);
 	color: var(--fsg-ink);
+}
+
+/* ---------------------------------------------------------------------
+ * Split-flap button hover
+ *
+ * On hover or keyboard focus, the other brand color drops in as six
+ * columns, left to right on a stagger, like flap tiles settling: a stepped
+ * sweep, not a straight edge. Each column's height is its own registered
+ * property so it can transition on its own delay. Pure CSS, so it also
+ * works on the Fluent Forms submit button. Default state is unchanged from
+ * the comp; reduced motion swaps colors instantly.
+ *
+ * Pink buttons fill with ink (pink text on ink: 6.4:1); the dark header
+ * button fills with pink (ink text on pink: 6.4:1).
+ * ------------------------------------------------------------------ */
+
+@property --fsg-f1 {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --fsg-f2 {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --fsg-f3 {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --fsg-f4 {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --fsg-f5 {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --fsg-f6 {
+	syntax: "<percentage>";
+	inherits: false;
+	initial-value: 0%;
+}
+
+@property --fsg-shine {
+	syntax: "<color>";
+	inherits: false;
+	initial-value: transparent;
+}
+
+.fsg-pill,
+.fsg-topnav a.fsg-topnav__cta,
+.fsg-form .fluentform .ff-btn-submit {
+	--fsg-fill: var(--fsg-ink);
+	background-image:
+		linear-gradient(var(--fsg-shine), var(--fsg-shine)),
+		linear-gradient(var(--fsg-fill), var(--fsg-fill)),
+		linear-gradient(var(--fsg-fill), var(--fsg-fill)),
+		linear-gradient(var(--fsg-fill), var(--fsg-fill)),
+		linear-gradient(var(--fsg-fill), var(--fsg-fill)),
+		linear-gradient(var(--fsg-fill), var(--fsg-fill)),
+		linear-gradient(var(--fsg-fill), var(--fsg-fill));
+	background-repeat: no-repeat;
+	background-position:
+		0 0,
+		0% 0,
+		20% 0,
+		40% 0,
+		60% 0,
+		80% 0,
+		100% 0;
+	background-size:
+		100% 50%,
+		calc(100% / 6 + 1px) var(--fsg-f1),
+		calc(100% / 6 + 1px) var(--fsg-f2),
+		calc(100% / 6 + 1px) var(--fsg-f3),
+		calc(100% / 6 + 1px) var(--fsg-f4),
+		calc(100% / 6 + 1px) var(--fsg-f5),
+		calc(100% / 6 + 1px) var(--fsg-f6);
+	transition:
+		--fsg-f1 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0s,
+		--fsg-f2 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.03s,
+		--fsg-f3 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.06s,
+		--fsg-f4 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.09s,
+		--fsg-f5 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.12s,
+		--fsg-f6 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s,
+		--fsg-shine 0.2s ease 0.15s,
+		color 0.16s ease 0.08s;
+}
+
+.fsg-topnav a.fsg-topnav__cta {
+	--fsg-fill: var(--fsg-pink);
+}
+
+.fsg-pill:hover,
+.fsg-pill:focus-visible,
+.fsg-topnav a.fsg-topnav__cta:hover,
+.fsg-topnav a.fsg-topnav__cta:focus-visible,
+.fsg-form .fluentform .ff-btn-submit:hover,
+.fsg-form .fluentform .ff-btn-submit:focus-visible {
+	--fsg-f1: 100%;
+	--fsg-f2: 100%;
+	--fsg-f3: 100%;
+	--fsg-f4: 100%;
+	--fsg-f5: 100%;
+	--fsg-f6: 100%;
+	--fsg-shine: rgba(255, 255, 255, 0.06);
+	opacity: 1;
+}
+
+.fsg-pill:hover,
+.fsg-pill:focus-visible,
+.fsg-form .fluentform .ff-btn-submit:hover,
+.fsg-form .fluentform .ff-btn-submit:focus-visible {
+	color: var(--fsg-pink);
+}
+
+.fsg-topnav a.fsg-topnav__cta:hover,
+.fsg-topnav a.fsg-topnav__cta:focus-visible {
+	color: var(--fsg-ink);
+}
+
+.fsg-pill:focus-visible,
+.fsg-topnav a.fsg-topnav__cta:focus-visible {
+	outline: 2px solid var(--fsg-ink);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fsg-pill,
+	.fsg-topnav a.fsg-topnav__cta,
+	.fsg-form .fluentform .ff-btn-submit {
+		transition: none;
+	}
 }
 
 /* ---------------------------------------------------------------------
@@ -175,7 +317,7 @@
 }
 
 .fsg-topnav a.fsg-topnav__cta {
-	background: var(--fsg-ink);
+	background-color: var(--fsg-ink);
 	color: var(--fsg-paper);
 	padding: 13px 24px;
 	border-radius: 999px;
@@ -255,6 +397,18 @@
 	width: 30px;
 	height: 41px;
 	border-radius: 4px;
+}
+
+/* Small digit tiles (step numbers). Not in the comp; scaled from sm. */
+.fsg-flap--xs {
+	width: 34px;
+	height: 46px;
+	border-radius: 4px;
+	font-size: 25px;
+}
+
+.fsg-section--dark .fsg-flap--xs:not(.fsg-flap--pink) {
+	background: rgba(255, 255, 255, 0.12);
 }
 
 /* Colors (initial state; the script sets inline backgrounds on blanks) */
@@ -410,6 +564,16 @@
 	margin-top: 40px;
 }
 
+/* Optional one-row board above the headline; sits where the homepage
+ * board does (40px under the header, 56px above the text). */
+.fsg-page-hero--board {
+	padding-top: 40px;
+}
+
+.fsg-page-hero__board {
+	margin-bottom: 56px;
+}
+
 /* ---------------------------------------------------------------------
  * Section (fsg/section)
  *
@@ -539,17 +703,10 @@ ul.fsg-grid {
 	font-size: 15px;
 }
 
-/* Optional step numbers (01, 02, ...) above each card title. */
+/* Optional step numbers (01, 02, ...) above each card title, as small
+ * digit flaps that settle when scrolled into view. */
 .fsg-card__number {
-	margin: 0 0 16px;
-	font-size: 14px;
-	font-weight: 500;
-	font-variant-numeric: tabular-nums;
-	color: var(--fsg-muted);
-}
-
-.fsg-section--dark .fsg-card__number {
-	color: var(--fsg-muted-on-dark);
+	margin: 0 0 20px;
 }
 
 /* Optional closing line under the cards. */
@@ -840,7 +997,7 @@ ul.fsg-grid {
 
 .fsg-form .fluentform .ff-btn-submit {
 	border: 0;
-	background: var(--fsg-pink);
+	background-color: var(--fsg-pink);
 	color: var(--fsg-ink);
 	font: inherit;
 	font-size: 16px;
@@ -849,10 +1006,6 @@ ul.fsg-grid {
 	padding: 16px 32px;
 	border-radius: 999px;
 	box-shadow: none;
-}
-
-.fsg-form .fluentform .ff-btn-submit:hover {
-	opacity: 0.85;
 }
 
 .fsg-form .fluentform .ff-btn-submit:disabled {
@@ -1084,6 +1237,14 @@ ul.fsg-grid {
 
 	.fsg-page-hero {
 		padding-top: 56px;
+	}
+
+	.fsg-page-hero--board {
+		padding-top: 40px;
+	}
+
+	.fsg-page-hero__board {
+		margin-bottom: 40px;
 	}
 
 	.fsg-topnav a:not(:last-child) {

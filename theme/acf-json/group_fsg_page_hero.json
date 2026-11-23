@@ -3,6 +3,25 @@
     "title": "Block: Page hero",
     "fields": [
         {
+            "key": "field_fsg_page_hero_board_tiles",
+            "label": "Board tiles (optional)",
+            "name": "board_tiles",
+            "type": "text",
+            "instructions": "One row of 12 split-flap tiles above the headline, usually spelling the eyebrow, e.g. FOR [pink] CLIENTS [blue]. Color names in brackets are blank tiles. When set, the eyebrow is hidden visually but still read by screen readers.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "prepend": "",
+            "append": "",
+            "maxlength": ""
+        },
+        {
             "key": "field_fsg_page_hero_eyebrow",
             "label": "Eyebrow",
             "name": "eyebrow",
@@ -108,5 +127,5 @@
     "active": true,
     "description": "Fields for the fsg/page-hero block.",
     "show_in_rest": 0,
-    "modified": 1795472247
+    "modified": 1795473111
 }
