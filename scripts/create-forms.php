@@ -149,7 +149,7 @@ $fsg_forms = array(
 				'textarea',
 				array(
 					'name'        => 'message',
-					'label'       => 'What’s next for your business?',
+					'label'       => 'How can we help?',
 					'admin_label' => 'How can we help',
 					'required'    => true,
 					'rows'        => 4,
