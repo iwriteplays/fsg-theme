@@ -77,13 +77,7 @@ if ( ! function_exists( 'fsg_setup' ) ) :
 		 */
 		add_theme_support( 'post-thumbnails' );
 
-		// This theme uses wp_nav_menu() in two locations.
-		register_nav_menus(
-			array(
-				'menu-1' => __( 'Primary', 'fsg' ),
-				'menu-2' => __( 'Footer Menu', 'fsg' ),
-			)
-		);
+		// Menu locations are registered in inc/navigation.php.
 
 		/*
 		 * Switch default core markup for search form, comment form, and comments
@@ -262,6 +256,11 @@ require get_template_directory() . '/inc/flaps.php';
  * ACF blocks for the homepage sections.
  */
 require get_template_directory() . '/inc/blocks.php';
+
+/**
+ * Menu locations and walkers.
+ */
+require get_template_directory() . '/inc/navigation.php';
 
 /**
  * Fluent Forms → Airtable.

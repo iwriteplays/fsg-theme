@@ -2,6 +2,8 @@
 /**
  * Template part for displaying the header content
  *
+ * Links come from the "Header menu" location (see inc/navigation.php).
+ *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
  * @package fsg
@@ -14,10 +16,19 @@
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" class="fsg-header__logo">
 			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/fsg-lockup-ink.svg' ); ?>" alt="Future Systems Group" width="142" height="32">
 		</a>
-		<nav class="fsg-topnav" aria-label="<?php esc_attr_e( 'Main', 'fsg' ); ?>">
-			<?php fsg_nav_link( 'for-clients', 'For Clients' ); ?>
-			<?php fsg_nav_link( 'for-talent', 'For Talent' ); ?>
-			<a href="<?php echo esc_url( fsg_contact_url() ); ?>" class="fsg-topnav__cta">Get in touch</a>
-		</nav>
+		<?php
+		wp_nav_menu(
+			array(
+				'theme_location'       => 'primary',
+				'container'            => 'nav',
+				'container_class'      => 'fsg-topnav',
+				'container_aria_label' => __( 'Main', 'fsg' ),
+				'items_wrap'           => '%3$s',
+				'depth'                => 1,
+				'walker'               => new FSG_Walker_Header(),
+				'fallback_cb'          => false,
+			)
+		);
+		?>
 	</header>
 </div>

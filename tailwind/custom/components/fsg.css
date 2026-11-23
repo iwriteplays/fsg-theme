@@ -1022,11 +1022,11 @@ ul.fsg-grid {
 	height: 32px;
 }
 
-.fsg-footer__col--site {
+.fsg-footer__col--1 {
 	grid-column: 7 / span 3;
 }
 
-.fsg-footer__col--contact {
+.fsg-footer__col--2 {
 	grid-column: 10 / span 3;
 }
 
