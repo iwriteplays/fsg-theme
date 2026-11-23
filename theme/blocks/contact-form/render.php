@@ -23,7 +23,7 @@ $fsg_after   = get_field( 'after_link' );
 			<a href="<?php echo esc_url( 'mailto:' . $fsg_email ); ?>" class="fsg-text-link fsg-contact-form__email"><?php echo esc_html( $fsg_email ); ?></a>
 		<?php endif; ?>
 	</div>
-	<div class="fsg-form">
+	<div class="fsg-form"<?php echo $fsg_form_id ? ' data-fsg-form="' . esc_attr( fsg_form_analytics_name( $fsg_form_id ) ) . '"' : ''; ?>>
 		<?php
 		if ( $fsg_form_id ) {
 			echo do_shortcode( sprintf( '[fluentform id="%d"]', $fsg_form_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fluent Forms output.

@@ -228,7 +228,11 @@ function fsg_send_submission_to_airtable( $insert_data, $raw_data, $form ) {
 		}
 		// PLACEHOLDER copy: client to review.
 		wp_send_json(
-			array( 'errors' => __( 'Sorry, we couldn’t send that just now. Please try again in a few minutes, or email us at hello@futuresystemsgroup.com.', 'fsg' ) ),
+			array(
+				'errors'    => __( 'Sorry, we couldn’t send that just now. Please try again in a few minutes, or email us at hello@futuresystemsgroup.com.', 'fsg' ),
+				// Lets the front end report a delivery failure (not a validation error) to analytics.
+				'fsg_error' => 'delivery',
+			),
 			422
 		);
 	}
@@ -338,3 +342,19 @@ function fsg_form_honeypot( $enabled, $form_id ) {
 	return $enabled || ( $form_id && fsg_airtable_target_for_form( $form_id ) );
 }
 add_filter( 'fluentform/honeypot_status', 'fsg_form_honeypot', 10, 2 );
+
+/**
+ * The form name analytics events use: `contact`, `talent_intake`, or
+ * `form-{id}` for forms without an Airtable target.
+ *
+ * @param int $form_id Form ID.
+ * @return string
+ */
+function fsg_form_analytics_name( $form_id ) {
+	$target = fsg_airtable_target_for_form( $form_id );
+	$names  = array(
+		'contact_inquiries' => 'contact',
+		'talent_intake'     => 'talent_intake',
+	);
+	return ( $target && isset( $names[ $target['key'] ] ) ) ? $names[ $target['key'] ] : 'form-' . (int) $form_id;
+}

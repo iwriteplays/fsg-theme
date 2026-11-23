@@ -113,3 +113,122 @@
 		}
 	});
 })();
+
+/**
+ * Analytics events
+ *
+ * Pushes site events to window.dataLayer for Google Tag Manager, exactly as
+ * specified in docs/ANALYTICS-HANDOFF.md (the GTM triggers match these names
+ * and values). Never push anything a visitor typed: only form names, button
+ * labels and FSG's own copy.
+ *
+ * - fsg_form_start   { form_name }                       first field focus, once per form per page view
+ * - fsg_form_submit  { form_name }                       the server confirmed delivery to Airtable
+ * - fsg_form_failed  { form_name, error_type }           delivery to Airtable failed (not validation)
+ * - fsg_cta_click    { cta_text, cta_location, link_url } pink pill or header "Get in touch"
+ * - fsg_faq_open     { faq_question }                    a FAQ question opened
+ *
+ * Form names come from the Form block's data-fsg-form attribute
+ * (`contact` or `talent_intake`).
+ */
+(function () {
+	window.dataLayer = window.dataLayer || [];
+
+	function push(event, params) {
+		window.dataLayer.push(Object.assign({ event: event }, params));
+	}
+
+	function formName(form) {
+		const wrap =
+			form && form.closest ? form.closest('[data-fsg-form]') : null;
+		return wrap ? wrap.getAttribute('data-fsg-form') : null;
+	}
+
+	// Fluent Forms passes a jQuery-wrapped form in its event details.
+	function formFromDetail(detail) {
+		const form = detail && detail.form;
+		return form && form.jquery ? form[0] : form;
+	}
+
+	// Form start: the first focus inside each form.
+	const started = new WeakSet();
+	document.addEventListener('focusin', function (event) {
+		const form = event.target.closest && event.target.closest('form');
+		const name = formName(form);
+		if (!name || started.has(form)) {
+			return;
+		}
+		started.add(form);
+		push('fsg_form_start', { form_name: name });
+	});
+
+	// Submit: Fluent Forms reports success only after our server has
+	// delivered the submission to Airtable (theme/inc/forms.php).
+	document.addEventListener(
+		'fluentform_submission_success',
+		function (event) {
+			const name = formName(formFromDetail(event.detail));
+			if (name) {
+				push('fsg_form_submit', { form_name: name });
+			}
+		}
+	);
+
+	// Failure: only delivery failures, which the server marks with fsg_error.
+	document.addEventListener('fluentform_submission_failed', function (event) {
+		const detail = event.detail || {};
+		const json = detail.response && detail.response.responseJSON;
+		const name = formName(formFromDetail(detail));
+		if (name && json && json.fsg_error) {
+			push('fsg_form_failed', {
+				form_name: name,
+				error_type: json.fsg_error,
+			});
+		}
+	});
+
+	// CTA clicks: pink pills and the header button.
+	document.addEventListener('click', function (event) {
+		const link =
+			event.target.closest &&
+			event.target.closest('a.fsg-pill, a.fsg-topnav__cta');
+		if (!link) {
+			return;
+		}
+		let location = 'section';
+		if (link.closest('header')) {
+			location = 'header';
+		} else if (link.closest('.fsg-hero')) {
+			location = 'hero';
+		} else if (link.closest('.fsg-page-hero')) {
+			location = 'page_hero';
+		} else if (link.closest('.fsg-form')) {
+			location = 'form';
+		}
+		push('fsg_cta_click', {
+			cta_text: link.textContent.trim(),
+			cta_location: location,
+			link_url: link.href,
+		});
+	});
+
+	// FAQ opens. `toggle` doesn't bubble, so listen in the capture phase.
+	document.addEventListener(
+		'toggle',
+		function (event) {
+			const item = event.target;
+			if (
+				!item.matches ||
+				!item.matches('details.fsg-faq__item') ||
+				!item.open
+			) {
+				return;
+			}
+			const summary = item.querySelector('summary');
+			push('fsg_faq_open', {
+				faq_question: summary ? summary.textContent.trim() : '',
+			});
+		},
+		true
+	);
+})();

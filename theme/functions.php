@@ -263,6 +263,11 @@ require get_template_directory() . '/inc/blocks.php';
 require get_template_directory() . '/inc/navigation.php';
 
 /**
+ * Google Tag Manager loader.
+ */
+require get_template_directory() . '/inc/analytics.php';
+
+/**
  * Fluent Forms → Airtable.
  */
 require get_template_directory() . '/inc/forms.php';
