@@ -2,7 +2,7 @@
 /**
  * Template part for displaying the footer content
  *
- * Nav links point to `#` until the site map is final (see HANDOFF.md).
+ * LinkedIn stays `#` until FSG shares its company page URL.
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -19,13 +19,13 @@
 			</div>
 			<nav class="fsg-footer__col fsg-footer__col--site" aria-labelledby="fsg-footer-site">
 				<p id="fsg-footer-site" class="fsg-footer__heading">Site</p>
-				<a href="#">Home</a>
-				<a href="#">For Clients</a>
-				<a href="#">For Talent</a>
+				<?php fsg_nav_link( '', 'Home' ); ?>
+				<?php fsg_nav_link( 'for-clients', 'For Clients' ); ?>
+				<?php fsg_nav_link( 'for-talent', 'For Talent' ); ?>
 			</nav>
 			<nav class="fsg-footer__col fsg-footer__col--contact" aria-labelledby="fsg-footer-contact">
 				<p id="fsg-footer-contact" class="fsg-footer__heading">Contact</p>
-				<a href="#">Get in touch</a>
+				<a href="<?php echo esc_url( fsg_contact_url() ); ?>">Get in touch</a>
 				<a href="#">LinkedIn</a>
 			</nav>
 		</div>

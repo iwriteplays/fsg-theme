@@ -2,8 +2,6 @@
 /**
  * Template part for displaying the header content
  *
- * Nav links point to `#` until the site map is final (see HANDOFF.md).
- *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
  * @package fsg
@@ -17,9 +15,9 @@
 			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/fsg-lockup-ink.svg' ); ?>" alt="Future Systems Group" width="142" height="32">
 		</a>
 		<nav class="fsg-topnav" aria-label="<?php esc_attr_e( 'Main', 'fsg' ); ?>">
-			<a href="#">For Clients</a>
-			<a href="#">For Talent</a>
-			<a href="#" class="fsg-topnav__cta">Get in touch</a>
+			<?php fsg_nav_link( 'for-clients', 'For Clients' ); ?>
+			<?php fsg_nav_link( 'for-talent', 'For Talent' ); ?>
+			<a href="<?php echo esc_url( fsg_contact_url() ); ?>" class="fsg-topnav__cta">Get in touch</a>
 		</nav>
 	</header>
 </div>
