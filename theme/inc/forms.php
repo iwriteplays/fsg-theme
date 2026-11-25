@@ -358,3 +358,69 @@ function fsg_form_analytics_name( $form_id ) {
 	);
 	return ( $target && isset( $names[ $target['key'] ] ) ) ? $names[ $target['key'] ] : 'form-' . (int) $form_id;
 }
+
+/**
+ * Gives checkbox groups a group label (WCAG 1.3.1, 4.1.2).
+ *
+ * Fluent Forms prints the question ("Availability") as a <label> tied to no
+ * input, so each checkbox is announced only by its option ("Part time").
+ * This turns the question into the accessible name of a role="group" around
+ * the options, and drops each box's aria-required, which told screen readers
+ * that every box must be checked. Errors land inside the group, and the
+ * front-end script ties them to it (javascript/script.js).
+ *
+ * @param string $html Field HTML.
+ * @param mixed  $data Field data (in practice, the HTML again).
+ * @param object $form Form.
+ * @return string
+ */
+function fsg_form_checkbox_group( $html, $data, $form ) {
+	static $count = 0;
+	++$count;
+	// Fluent Forms passes $data through a deprecated filter that returns the
+	// HTML, so read the field name from the markup.
+	$name = preg_match( '/data-name="([a-z0-9_-]+)"/i', $html, $m ) ? $m[1] : 'group';
+	$id   = sprintf( 'fsg_group_%d_%s_%d', isset( $form->id ) ? (int) $form->id : 0, $name, $count );
+
+	// The question: <label  >Availability</label> → <span id=…>.
+	$html = preg_replace(
+		'#<label\s*>(.*?)</label>#s',
+		'<span id="' . esc_attr( $id ) . '" class="fsg-form__group-label">$1</span>',
+		$html,
+		1,
+		$labelled
+	);
+	if ( ! $labelled ) {
+		return $html;
+	}
+
+	// The options' wrapper becomes the group.
+	$html = preg_replace(
+		"#<div class='ff-el-input--content'>#",
+		"<div class='ff-el-input--content' role='group' aria-labelledby='" . esc_attr( $id ) . "'>",
+		$html,
+		1
+	);
+
+	// Each option is already labelled by its <label for>; the duplicate
+	// aria-label and the per-box aria-required go.
+	return preg_replace( array( "# aria-label='[^']*'#", '# aria-required=(true|false)#' ), '', $html );
+}
+add_filter( 'fluentform/rendering_field_html_input_checkbox', 'fsg_form_checkbox_group', 10, 3 );
+
+/**
+ * Cleans up the consent checkbox markup.
+ *
+ * Fluent Forms puts an aria-label on the <label> itself, which ARIA doesn't
+ * allow on that element, and wraps the text in a <div>, which a <label> can't
+ * contain. The label's own text already names the checkbox, so the aria-label
+ * goes and the <div> becomes a <span>.
+ *
+ * @param string $html Field HTML.
+ * @return string
+ */
+function fsg_form_consent_markup( $html ) {
+	$html = preg_replace( "#(<label) aria-label='[^']*'#", '$1', $html, 1 );
+	return preg_replace( "#<div class='ff_t_c'>(.*?)</div>(\s*</label>)#s", "<span class='ff_t_c'>$1</span>$2", $html, 1 );
+}
+add_filter( 'fluentform/rendering_field_html_terms_and_condition', 'fsg_form_consent_markup' );

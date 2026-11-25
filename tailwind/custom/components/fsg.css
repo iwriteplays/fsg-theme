@@ -323,6 +323,101 @@
 	border-radius: 999px;
 }
 
+/*
+ * Mobile menu (≤900px). Not in the comp, which only kept "Get in touch" on
+ * mobile. The script (javascript/script.js) adds .has-menu-toggle to the
+ * header; without it the ≤900px fallback below still applies.
+ *
+ * The toggle's three lines meet in the middle, then turn into an X; closing
+ * runs the same steps backward. Reduced motion: no transitions.
+ */
+.fsg-site-header {
+	position: relative;
+	z-index: 40;
+}
+
+.fsg-menu-toggle {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin-right: -10px;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--fsg-ink);
+	cursor: pointer;
+}
+
+.fsg-menu-toggle__lines {
+	position: relative;
+	width: 24px;
+	height: 16px;
+}
+
+.fsg-menu-toggle__lines span {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	height: 2px;
+	border-radius: 2px;
+	background: currentColor;
+	/* Closing: unrotate first, then spread back out. */
+	transition:
+		rotate 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+		translate 0.18s cubic-bezier(0.3, 0.7, 0.2, 1) 0.16s,
+		opacity 0s linear 0.16s;
+}
+
+.fsg-menu-toggle__lines span:nth-child(1) {
+	top: 0;
+}
+
+.fsg-menu-toggle__lines span:nth-child(2) {
+	top: 7px;
+}
+
+.fsg-menu-toggle__lines span:nth-child(3) {
+	top: 14px;
+}
+
+.fsg-menu-toggle[aria-expanded="true"] .fsg-menu-toggle__lines span {
+	/* Opening: meet in the middle first, then rotate into an X. */
+	transition:
+		translate 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+		rotate 0.22s cubic-bezier(0.3, 1.4, 0.5, 1) 0.16s,
+		opacity 0s linear 0.16s;
+}
+
+.fsg-menu-toggle[aria-expanded="true"]
+	.fsg-menu-toggle__lines
+	span:nth-child(1) {
+	translate: 0 7px;
+	rotate: 45deg;
+}
+
+.fsg-menu-toggle[aria-expanded="true"]
+	.fsg-menu-toggle__lines
+	span:nth-child(2) {
+	opacity: 0;
+}
+
+.fsg-menu-toggle[aria-expanded="true"]
+	.fsg-menu-toggle__lines
+	span:nth-child(3) {
+	translate: 0 -7px;
+	rotate: -45deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fsg-menu-toggle__lines span,
+	.fsg-menu-toggle[aria-expanded="true"] .fsg-menu-toggle__lines span {
+		transition: none;
+	}
+}
+
 /* ---------------------------------------------------------------------
  * Split-flap tiles
  *
@@ -893,7 +988,8 @@ ul.fsg-grid {
 	margin-bottom: 8px;
 }
 
-.fsg-form .fluentform .ff-el-input--label label {
+.fsg-form .fluentform .ff-el-input--label label,
+.fsg-form .fluentform .fsg-form__group-label {
 	display: block;
 	margin: 0;
 	font-size: 14px;
@@ -940,7 +1036,7 @@ ul.fsg-grid {
 .fsg-form .fluentform input[type="checkbox"]:focus-visible,
 .fsg-form .fluentform .ff-btn-submit:focus-visible {
 	outline: 2px solid var(--fsg-ink);
-	outline-offset: 2px;
+	outline-offset: 3px;
 }
 
 /* Checkbox groups and the consent checkbox. */
@@ -964,6 +1060,14 @@ ul.fsg-grid {
 	height: 18px;
 	margin: 2px 0 0;
 	accent-color: var(--fsg-ink);
+}
+
+/* "All fields are required unless marked optional." Not in the comp. */
+.fsg-form .fluentform .fsg-form__note {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--fsg-muted);
 }
 
 .fsg-form .fsg-form__consent-intro {
@@ -1055,11 +1159,6 @@ ul.fsg-grid {
 
 .fsg-faq__item summary::-webkit-details-marker {
 	display: none;
-}
-
-.fsg-faq__item summary:focus-visible {
-	outline: 2px solid currentColor;
-	outline-offset: 4px;
 }
 
 /* Plus that turns into a minus when open. */
@@ -1199,9 +1298,21 @@ ul.fsg-grid {
 }
 
 .fsg-footer__legal {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 24px;
 	margin-top: 96px;
 	font-size: 13px;
 	color: rgba(249, 248, 247, 0.7);
+}
+
+/* Privacy Policy link. Not in the comp. Padding gives a 24px-tall target. */
+.fsg-footer__legal a {
+	display: inline-block;
+	padding: 5px 0;
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 
 /* ---------------------------------------------------------------------
@@ -1247,7 +1358,85 @@ ul.fsg-grid {
 		margin-bottom: 40px;
 	}
 
-	.fsg-topnav a:not(:last-child) {
+	/* No-JS fallback: only "Get in touch", as in the comp. */
+	.fsg-header:not(.has-menu-toggle) .fsg-topnav a:not(:last-child) {
 		display: none;
+	}
+
+	.fsg-header.has-menu-toggle .fsg-menu-toggle {
+		display: inline-flex;
+	}
+
+	/* The menu panel: drops down under the header, full width. */
+	.fsg-header.has-menu-toggle .fsg-topnav {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		padding: 4px 20px 32px;
+		background: var(--fsg-paper);
+		border-bottom: 1px solid var(--fsg-rule);
+		box-shadow: 0 24px 32px -28px rgba(16, 24, 33, 0.4);
+		visibility: hidden;
+		opacity: 0;
+		translate: 0 -8px;
+		transition:
+			opacity 0.18s ease,
+			translate 0.18s ease,
+			visibility 0s linear 0.18s;
+	}
+
+	.fsg-header.is-open .fsg-topnav {
+		visibility: visible;
+		opacity: 1;
+		translate: 0 0;
+		transition:
+			opacity 0.2s ease,
+			translate 0.2s ease,
+			visibility 0s;
+	}
+
+	.fsg-header.has-menu-toggle .fsg-topnav a {
+		padding: 18px 0;
+		border-bottom: 1px solid var(--fsg-rule);
+		font-size: 24px;
+		letter-spacing: -0.01em;
+	}
+
+	.fsg-header.has-menu-toggle .fsg-topnav a.fsg-topnav__cta {
+		align-self: flex-start;
+		margin-top: 28px;
+		padding: 16px 28px;
+		border-bottom: 0;
+		font-size: 16px;
+		letter-spacing: 0;
+	}
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+	.fsg-header.has-menu-toggle .fsg-topnav,
+	.fsg-header.is-open .fsg-topnav {
+		translate: none;
+		transition: none;
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * <390px: the hero's "20+ → 15" counter (six 52px tiles, 342px) is wider
+ * than the screen. Let the tiles shrink together, keeping their shape, so
+ * the page doesn't scroll sideways (WCAG 1.4.10). Not in the comp.
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 389px) {
+	.fsg-hero__stat .fsg-digits > * {
+		flex: 0 1 52px;
+		min-width: 0;
+		width: auto;
+		height: auto;
+		aspect-ratio: 52 / 70;
+		font-size: min(38px, 9.5vw);
 	}
 }

@@ -21,3 +21,17 @@ a {
 a:hover {
 	opacity: 0.85;
 }
+
+/**
+ * Focus ring (WCAG 2.4.7, 1.4.11)
+ *
+ * One ring everywhere: 2px solid in the text color, 3px out. Text color makes
+ * it ink on light sections and paper on dark ones, so it always contrasts
+ * with the background. Buttons that change color on focus set an explicit
+ * ink ring instead (components/fsg.css). :where() keeps this at zero
+ * specificity so those win.
+ */
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 3px;
+}

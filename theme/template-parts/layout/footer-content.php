@@ -3,6 +3,7 @@
  * Template part for displaying the footer content
  *
  * Link columns come from the "Footer menu" location (see inc/navigation.php).
+ * The Privacy Policy link in the legal line isn't in the comp.
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -30,6 +31,12 @@
 			);
 			?>
 		</div>
-		<div class="fsg-footer__legal"><span>&copy; 2026 Future Systems Group</span></div>
+		<div class="fsg-footer__legal">
+			<span>&copy; 2026 Future Systems Group</span>
+			<?php
+			// The page set in Settings → Privacy; prints nothing until that page is published.
+			echo get_the_privacy_policy_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by core.
+			?>
+		</div>
 	</div>
 </footer><!-- #colophon -->

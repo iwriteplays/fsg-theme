@@ -36,7 +36,9 @@ $fsg_defaults = require WP_PLUGIN_DIR . '/fluentform/app/Services/FormBuilder/De
  *     @type string $label        Visible label.
  *     @type bool   $required     Required field.
  *     @type array  $options      value => label for select/checkbox fields.
- *     @type string $autocomplete Autocomplete token.
+ *     @type string $autocomplete Autocomplete token; 'none' renders no attribute
+ *                                (Fluent Forms otherwise adds `url` to URL fields).
+ *     @type array  $errors       Validation rule => message, e.g. array( 'required' => '…' ).
  *     @type string $placeholder  Placeholder (selects: the empty option).
  *     @type string $help         Help text under the field.
  *     @type string $html         Custom HTML content.
@@ -88,6 +90,14 @@ function fsg_form_element( $defaults, $type, $args ) {
 	if ( isset( $element['settings']['validation_rules']['required'] ) ) {
 		$element['settings']['validation_rules']['required']['value'] = ! empty( $args['required'] );
 	}
+	// Field-specific error messages instead of the generic "This field is
+	// required", so a screen reader user hears what to fix (WCAG 3.3.1, 3.3.3).
+	foreach ( isset( $args['errors'] ) ? $args['errors'] : array() as $rule => $message ) {
+		if ( isset( $element['settings']['validation_rules'][ $rule ] ) ) {
+			$element['settings']['validation_rules'][ $rule ]['message'] = $message;
+			$element['settings']['validation_rules'][ $rule ]['global']  = false;
+		}
+	}
 	if ( isset( $args['options'] ) ) {
 		$element['settings']['advanced_options'] = array();
 		foreach ( $args['options'] as $value => $label ) {
@@ -125,6 +135,17 @@ function fsg_form_options( $labels ) {
 
 $fsg_areas = fsg_form_options( array( 'Strategy & Special Projects', 'Finance & Accounting', 'HR & People Operations', 'Recruiting & Search', 'Operations & Systems', 'Growth & Partnerships', 'Other' ) );
 
+// PLACEHOLDER error copy: client to review. Each message names what to fix.
+$fsg_email_errors = array(
+	'required' => 'Enter your email address.',
+	'email'    => 'Enter an email address like name@example.com.',
+);
+$fsg_url_error    = 'Enter a full web address, starting with https://.';
+
+// Required fields carry no marker; optional ones say "(optional)" in their
+// label. This line states the convention up front (WCAG 3.3.2).
+$fsg_required_note = array( 'custom_html', array( 'html' => '<p class="fsg-form__note">All fields are required unless marked optional.</p>' ) );
+
 $fsg_forms = array(
 	'contact_inquiries' => array(
 		'title'   => 'Contact',
@@ -132,9 +153,10 @@ $fsg_forms = array(
 		// PLACEHOLDER confirmation copy: client to replace.
 		'message' => 'Thanks for reaching out. We’ll be in touch soon.',
 		'fields'  => array(
-			array( 'input_text', array( 'name' => 'name', 'label' => 'Name', 'required' => true, 'autocomplete' => 'name' ) ),
-			array( 'input_email', array( 'name' => 'email', 'label' => 'Email', 'required' => true, 'autocomplete' => 'email' ) ),
-			array( 'input_text', array( 'name' => 'organization', 'label' => 'Organization', 'required' => true, 'autocomplete' => 'organization' ) ),
+			$fsg_required_note,
+			array( 'input_text', array( 'name' => 'name', 'label' => 'Name', 'required' => true, 'autocomplete' => 'name', 'errors' => array( 'required' => 'Enter your name.' ) ) ),
+			array( 'input_email', array( 'name' => 'email', 'label' => 'Email', 'required' => true, 'autocomplete' => 'email', 'errors' => $fsg_email_errors ) ),
+			array( 'input_text', array( 'name' => 'organization', 'label' => 'Organization', 'required' => true, 'autocomplete' => 'organization', 'errors' => array( 'required' => 'Enter your organization’s name.' ) ) ),
 			array(
 				'select',
 				array(
@@ -153,6 +175,7 @@ $fsg_forms = array(
 					'admin_label' => 'How can we help',
 					'required'    => true,
 					'rows'        => 4,
+					'errors'      => array( 'required' => 'Tell us a little about how we can help.' ),
 				),
 			),
 		),
@@ -163,18 +186,19 @@ $fsg_forms = array(
 		// PLACEHOLDER confirmation copy: client to replace.
 		'message' => 'Thanks. We’ve received your profile and will be in touch.',
 		'fields'  => array(
-			array( 'input_text', array( 'name' => 'full_name', 'label' => 'Full name', 'required' => true, 'autocomplete' => 'name' ) ),
-			array( 'input_email', array( 'name' => 'email', 'label' => 'Email', 'required' => true, 'autocomplete' => 'email' ) ),
-			array( 'input_url', array( 'name' => 'linkedin_url', 'label' => 'LinkedIn URL', 'required' => true, 'autocomplete' => 'url' ) ),
-			array( 'input_url', array( 'name' => 'portfolio_url', 'label' => 'Portfolio or other link (optional)', 'admin_label' => 'Portfolio or other link' ) ),
-			array( 'input_text', array( 'name' => 'city_state', 'label' => 'City and state', 'required' => true, 'autocomplete' => 'address-level2' ) ),
-			array( 'select', array( 'name' => 'primary_area', 'label' => 'Primary area', 'required' => true, 'placeholder' => 'Choose one', 'options' => $fsg_areas ) ),
+			$fsg_required_note,
+			array( 'input_text', array( 'name' => 'full_name', 'label' => 'Full name', 'required' => true, 'autocomplete' => 'name', 'errors' => array( 'required' => 'Enter your full name.' ) ) ),
+			array( 'input_email', array( 'name' => 'email', 'label' => 'Email', 'required' => true, 'autocomplete' => 'email', 'errors' => $fsg_email_errors ) ),
+			array( 'input_url', array( 'name' => 'linkedin_url', 'label' => 'LinkedIn URL', 'required' => true, 'autocomplete' => 'none', 'errors' => array( 'required' => 'Enter your LinkedIn profile URL.', 'url' => $fsg_url_error ) ) ),
+			array( 'input_url', array( 'name' => 'portfolio_url', 'label' => 'Portfolio or other link (optional)', 'admin_label' => 'Portfolio or other link', 'autocomplete' => 'none', 'errors' => array( 'url' => $fsg_url_error ) ) ),
+			array( 'input_text', array( 'name' => 'city_state', 'label' => 'City and state', 'required' => true, 'autocomplete' => 'none', 'errors' => array( 'required' => 'Enter your city and state.' ) ) ),
+			array( 'select', array( 'name' => 'primary_area', 'label' => 'Primary area', 'required' => true, 'placeholder' => 'Choose one', 'options' => $fsg_areas, 'errors' => array( 'required' => 'Choose your primary area.' ) ) ),
 			array( 'input_checkbox', array( 'name' => 'other_areas', 'label' => 'Other areas (optional)', 'admin_label' => 'Other areas', 'options' => $fsg_areas ) ),
-			array( 'select', array( 'name' => 'seniority', 'label' => 'Seniority', 'required' => true, 'placeholder' => 'Choose one', 'options' => fsg_form_options( array( 'Individual contributor', 'Manager', 'Director', 'VP', 'C-level' ) ) ) ),
-			array( 'input_number', array( 'name' => 'years_experience', 'label' => 'Years of experience', 'required' => true ) ),
-			array( 'input_checkbox', array( 'name' => 'availability', 'label' => 'Availability', 'required' => true, 'options' => fsg_form_options( array( 'Part time', 'Full time', 'Project-based' ) ) ) ),
-			array( 'input_checkbox', array( 'name' => 'work_location', 'label' => 'Work location', 'required' => true, 'options' => fsg_form_options( array( 'Remote', 'Hybrid', 'On site' ) ) ) ),
-			array( 'select', array( 'name' => 'earliest_start', 'label' => 'Earliest start', 'required' => true, 'placeholder' => 'Choose one', 'options' => fsg_form_options( array( 'Now', 'Within 30 days', '1-3 months', 'Just exploring' ) ) ) ),
+			array( 'select', array( 'name' => 'seniority', 'label' => 'Seniority', 'required' => true, 'placeholder' => 'Choose one', 'options' => fsg_form_options( array( 'Individual contributor', 'Manager', 'Director', 'VP', 'C-level' ) ), 'errors' => array( 'required' => 'Choose your seniority.' ) ) ),
+			array( 'input_number', array( 'name' => 'years_experience', 'label' => 'Years of experience', 'required' => true, 'errors' => array( 'required' => 'Enter your years of experience.', 'numeric' => 'Enter your years of experience as a number.', 'min' => 'Enter 0 or more years.' ) ) ),
+			array( 'input_checkbox', array( 'name' => 'availability', 'label' => 'Availability', 'required' => true, 'options' => fsg_form_options( array( 'Part time', 'Full time', 'Project-based' ) ), 'errors' => array( 'required' => 'Choose at least one availability option.' ) ) ),
+			array( 'input_checkbox', array( 'name' => 'work_location', 'label' => 'Work location', 'required' => true, 'options' => fsg_form_options( array( 'Remote', 'Hybrid', 'On site' ) ), 'errors' => array( 'required' => 'Choose at least one work location.' ) ) ),
+			array( 'select', array( 'name' => 'earliest_start', 'label' => 'Earliest start', 'required' => true, 'placeholder' => 'Choose one', 'options' => fsg_form_options( array( 'Now', 'Within 30 days', '1-3 months', 'Just exploring' ) ), 'errors' => array( 'required' => 'Choose when you could start.' ) ) ),
 			array( 'input_text', array( 'name' => 'heard_about', 'label' => 'How did you hear about us? (optional)', 'admin_label' => 'How did you hear about us' ) ),
 			// Consent block, placed directly above the submit button (client doc).
 			// {fsg_privacy_url} is swapped for the Privacy Policy page URL at render.
@@ -200,6 +224,7 @@ $fsg_forms = array(
 					'label'       => '',
 					'admin_label' => 'Consent',
 					'required'    => true,
+					'errors'      => array( 'required' => 'Check the box to agree before you submit.' ),
 					'tnc'         => 'I’ve read the Privacy Policy and agree that FSG may share my profile with companies considering me, except any I’ve listed.',
 				),
 			),
