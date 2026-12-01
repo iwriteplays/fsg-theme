@@ -68,7 +68,10 @@
 
 .fsg-h2 {
 	margin: 20px 0 0;
-	font-size: 72px;
+	/* 72px from about 1125px up; scales down to ~58px at 901px so a long word
+	   ("organizations") fits the six-column headline beside an intro.
+	   The ≤900px block sets 44px. */
+	font-size: min(72px, 6.4vw);
 	font-weight: 500;
 	line-height: 1;
 	letter-spacing: -0.035em;
@@ -278,6 +281,39 @@
 
 .fsg-head__lede {
 	grid-column: 9 / span 4;
+}
+
+/*
+ * Section heads, MOCKUP for the team QA sheet (Dec
+ * 2026). Not in the comp. The intro sits level with the headline instead of
+ * its bottom edge, and starts on the same line as a column in the block
+ * below. Three-column blocks already line up at column 9; four-column card
+ * grids move the intro to column 7, the third card's edge.
+ */
+@media (min-width: 901px) {
+	.fsg-section .fsg-head {
+		align-items: start;
+	}
+
+	/* Clears the eyebrow and the headline's top margin, so the intro's first
+	   line sits level with the headline's. */
+	.fsg-section .fsg-head__lede {
+		padding-top: 40px;
+	}
+
+	.fsg-section:has(
+			.fsg-section__body > .fsg-card-grid:first-child .fsg-span-3
+		)
+		.fsg-head__title {
+		grid-column: 1 / span 6;
+	}
+
+	.fsg-section:has(
+			.fsg-section__body > .fsg-card-grid:first-child .fsg-span-3
+		)
+		.fsg-head__lede {
+		grid-column: 7 / span 5;
+	}
 }
 
 /* ---------------------------------------------------------------------
