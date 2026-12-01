@@ -297,10 +297,11 @@
 	text-decoration: none;
 }
 
+/* 25% larger than the comp's 32px (client request, Dec 2026). */
 .fsg-header__logo img {
 	display: block;
 	width: auto;
-	height: 32px;
+	height: 40px;
 }
 
 .fsg-topnav {

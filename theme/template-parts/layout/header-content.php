@@ -16,7 +16,7 @@
 <div class="fsg-wrap fsg-site-header">
 	<header id="masthead" class="fsg-header">
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home" class="fsg-header__logo">
-			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/fsg-lockup-small-color.svg' ); ?>" alt="Future Systems Group" width="143" height="32">
+			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/fsg-lockup-small-color.svg' ); ?>" alt="Future Systems Group" width="179" height="40">
 		</a>
 		<button type="button" class="fsg-menu-toggle" aria-expanded="false" aria-controls="fsg-primary-nav">
 			<span class="fsg-menu-toggle__lines" aria-hidden="true"><span></span><span></span><span></span></span>
