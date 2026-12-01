@@ -53,7 +53,8 @@ if ( '' !== $fsg_stat_after ) {
 				)
 			);
 			?>
-			<p class="fsg-hero__stat-caption"><span class="sr-only"><?php echo esc_html( fsg_stat_sr_text( $fsg_stat_before, $fsg_stat_after ) ); ?></span><?php if ( $is_preview ) : ?><span<?php echo fsg_inline( 'stat_caption' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'stat_caption' ) ); ?></span><?php else : ?><?php echo esc_html( get_field( 'stat_caption' ) ); ?><?php endif; ?></p>
+			<?php $fsg_stat_caption = (string) get_field( 'stat_caption' ); ?>
+			<p class="fsg-hero__stat-caption"><span class="sr-only"><?php echo esc_html( fsg_stat_sr_text( $fsg_stat_before, $fsg_stat_after, $fsg_stat_caption ) ); ?></span><span aria-hidden="true"<?php echo $is_preview ? fsg_inline( 'stat_caption' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $fsg_stat_caption ); ?></span></p>
 		</div>
 	</div>
 </div>

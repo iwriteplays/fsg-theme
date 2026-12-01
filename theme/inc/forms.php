@@ -193,6 +193,24 @@ function fsg_form_confirmation_message( $form_id ) {
 }
 
 /**
+ * Removes the talent form's primary area from its "Other areas" answers, so
+ * the same area can't be sent as both. The front end disables that checkbox
+ * (javascript/script.js); this covers submissions made without scripts.
+ *
+ * @param array $form_data Submitted values.
+ * @return array
+ */
+function fsg_form_drop_primary_from_other_areas( $form_data ) {
+	if ( empty( $form_data['primary_area'] ) || empty( $form_data['other_areas'] ) || ! is_array( $form_data['other_areas'] ) ) {
+		return $form_data;
+	}
+	$form_data['other_areas'] = array_values(
+		array_diff( $form_data['other_areas'], array( $form_data['primary_area'] ) )
+	);
+	return $form_data;
+}
+
+/**
  * Sends a submission to Airtable instead of saving it, then ends the request.
  *
  * Runs on `fluentform/before_insert_submission`, which fires after validation
@@ -210,7 +228,8 @@ function fsg_send_submission_to_airtable( $insert_data, $raw_data, $form ) {
 	}
 
 	$form_data  = json_decode( isset( $insert_data['response'] ) ? $insert_data['response'] : '', true );
-	$record     = fsg_airtable_create_record( $target['table'], fsg_airtable_fields( $target['map'], is_array( $form_data ) ? $form_data : array() ) );
+	$form_data  = fsg_form_drop_primary_from_other_areas( is_array( $form_data ) ? $form_data : array() );
+	$record     = fsg_airtable_create_record( $target['table'], fsg_airtable_fields( $target['map'], $form_data ) );
 	$recipients = fsg_form_notify_recipients();
 
 	if ( is_wp_error( $record ) ) {

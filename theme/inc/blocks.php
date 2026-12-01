@@ -196,14 +196,21 @@ function fsg_get_link( $link, $fallback, $classes, $after = '' ) {
 }
 
 /**
- * Returns the screen-reader prefix for a digit stat, e.g. "20+ to 15. ".
+ * Returns the screen-reader text for a digit stat, numbers and caption in one
+ * string, e.g. "20+ to 15. Days to close the books each month."
  *
- * @param string $before First number.
- * @param string $after  Second number, if any.
+ * Callers print it in a single sr-only span and hide the visible caption, so
+ * screen readers never join the number to the caption ("…15.Days"): an
+ * absolutely positioned sr-only span drops the space between them.
+ *
+ * @param string $before  First number.
+ * @param string $after   Second number, if any.
+ * @param string $caption Visible caption.
  * @return string
  */
-function fsg_stat_sr_text( $before, $after = '' ) {
-	return $after ? "{$before} to {$after}. " : "{$before}. ";
+function fsg_stat_sr_text( $before, $after = '', $caption = '' ) {
+	$number = '' !== $after ? "{$before} to {$after}." : "{$before}.";
+	return trim( $number . ' ' . $caption );
 }
 
 /**

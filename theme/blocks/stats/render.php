@@ -3,7 +3,8 @@
  * Block: Stats (fsg/stats)
  *
  * Split-flap numbers with captions, two per row, animating on view. Screen
- * readers get the numbers from a generated sr-only prefix on each caption.
+ * readers get the numbers and caption as one sr-only sentence; the visible
+ * caption is aria-hidden.
  *
  * @package fsg
  *
@@ -34,7 +35,8 @@
 				)
 			);
 			?>
-			<p class="fsg-stat__caption"><span class="sr-only"><?php echo esc_html( fsg_stat_sr_text( $fsg_before, $fsg_after ) ); ?></span><?php echo esc_html( get_sub_field( 'caption' ) ); ?></p>
+			<?php $fsg_caption = (string) get_sub_field( 'caption' ); ?>
+			<p class="fsg-stat__caption"><span class="sr-only"><?php echo esc_html( fsg_stat_sr_text( $fsg_before, $fsg_after, $fsg_caption ) ); ?></span><span aria-hidden="true"><?php echo esc_html( $fsg_caption ); ?></span></p>
 		</div>
 	<?php endwhile; ?>
 </div>

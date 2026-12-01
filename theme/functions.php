@@ -15,7 +15,7 @@ if ( ! defined( 'FSG_VERSION' ) ) {
 	 * to create your production build, the value below will be replaced in the
 	 * generated zip file with a timestamp, converted to base 36.
 	 */
-	define( 'FSG_VERSION', '0.1.1' );
+	define( 'FSG_VERSION', '0.1.3' );
 }
 
 if ( ! defined( 'FSG_TYPOGRAPHY_CLASSES' ) ) {

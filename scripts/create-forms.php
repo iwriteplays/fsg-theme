@@ -178,11 +178,20 @@ $fsg_forms = array(
 					'errors'      => array( 'required' => 'Tell us a little about how we can help.' ),
 				),
 			),
+			// Privacy Policy link above the button, styled like the talent form's
+			// consent text (QA, Dec 2026). PLACEHOLDER copy: client to review.
+			array(
+				'custom_html',
+				array(
+					'html' => '<p class="fsg-form__consent-intro">See our <a href="{fsg_privacy_url}">Privacy Policy</a> for how we handle what you send us.</p>',
+				),
+			),
 		),
 	),
 	'talent_intake'     => array(
 		'title'   => 'Talent Intake',
-		'submit'  => 'Submit',
+		// Same label as the contact form (QA, Dec 2026).
+		'submit'  => 'Send',
 		// PLACEHOLDER confirmation copy: client to replace.
 		'message' => 'Thanks. We’ve received your profile and will be in touch.',
 		'fields'  => array(

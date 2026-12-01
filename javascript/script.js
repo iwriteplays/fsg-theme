@@ -409,3 +409,35 @@
 		}
 	});
 })();
+
+/*
+ * Talent form: the area picked as "Primary area" can't also be ticked under
+ * "Other areas". Its checkbox is unticked and disabled while it's the primary.
+ * The server drops any overlap too (inc/forms.php), in case scripts are off.
+ */
+(function () {
+	const forms = document.querySelectorAll('form.frm-fluent-form');
+	forms.forEach(function (form) {
+		const primary = form.querySelector('select[name="primary_area"]');
+		const others = [].slice.call(
+			form.querySelectorAll(
+				'input[type="checkbox"][name="other_areas[]"]'
+			)
+		);
+		if (!primary || !others.length) {
+			return;
+		}
+		function sync() {
+			others.forEach(function (box) {
+				const isPrimary =
+					'' !== primary.value && box.value === primary.value;
+				if (isPrimary) {
+					box.checked = false;
+				}
+				box.disabled = isPrimary;
+			});
+		}
+		primary.addEventListener('change', sync);
+		sync();
+	});
+})();
