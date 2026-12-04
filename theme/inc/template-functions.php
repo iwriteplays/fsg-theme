@@ -220,3 +220,16 @@ function fsg_favicons() {
 	printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( $dir . 'apple-touch-icon.png' ) );
 }
 add_action( 'wp_head', 'fsg_favicons', 5 );
+
+/**
+ * Drops the author from oEmbed responses. Link previews already name the site
+ * as provider, and the author fields would expose an admin's username.
+ *
+ * @param array $data oEmbed response data.
+ * @return array
+ */
+function fsg_oembed_remove_author( $data ) {
+	unset( $data['author_name'], $data['author_url'] );
+	return $data;
+}
+add_filter( 'oembed_response_data', 'fsg_oembed_remove_author' );

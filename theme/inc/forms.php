@@ -20,11 +20,18 @@
  *                                           // with data.records:write on this base.
  *     define( 'FSG_FORM_NOTIFY_TO', '…' );   // Optional. Comma-separated recipients;
  *                                           // defaults to hello@futuresystemsgroup.com.
+ *     define( 'FSG_FORM_ALERT_TO', '…' );    // Optional. Comma-separated recipients for
+ *                                           // delivery-failure alerts; defaults to the
+ *                                           // notify recipients plus the developer.
  *
  * If the push fails (no token, Airtable down, a field rejected), nothing is
- * kept: the visitor sees an error asking them to try again or email instead,
- * and FSG gets an alert. Logs and alerts carry only status codes and Airtable
- * error types, never submitted values.
+ * kept. A network error, rate limit or Airtable server error is retried once.
+ * If that fails too, the visitor sees an error asking them to try again or
+ * email instead, and an alert goes out, at most one per 30 minutes. Logs and
+ * alerts carry only the form, the time and Airtable's error code, never
+ * submitted values. Admins also see a warning in wp-admin while the token is
+ * missing, since a migration that drops wp-config.php constants breaks every
+ * submission.
  *
  * @package fsg
  */
@@ -146,7 +153,7 @@ function fsg_airtable_create_record( $table, $fields ) {
 	$response = wp_remote_post(
 		sprintf( 'https://api.airtable.com/v0/%s/%s', FSG_AIRTABLE_BASE, $table ),
 		array(
-			'timeout' => 15,
+			'timeout' => 10,
 			'headers' => array(
 				'Authorization' => 'Bearer ' . FSG_AIRTABLE_TOKEN,
 				'Content-Type'  => 'application/json',
@@ -179,6 +186,108 @@ function fsg_form_notify_recipients() {
 	$to = defined( 'FSG_FORM_NOTIFY_TO' ) && FSG_FORM_NOTIFY_TO ? FSG_FORM_NOTIFY_TO : 'hello@futuresystemsgroup.com';
 	return array_filter( array_map( 'trim', explode( ',', $to ) ), 'is_email' );
 }
+
+/**
+ * Delivery-failure alert recipients. The default includes the developer, so
+ * an outage still reaches someone outside FSG's inbox if wp-config.php loses
+ * its constants again.
+ *
+ * @return string[]
+ */
+function fsg_form_alert_recipients() {
+	if ( defined( 'FSG_FORM_ALERT_TO' ) && FSG_FORM_ALERT_TO ) {
+		$to = array_map( 'trim', explode( ',', FSG_FORM_ALERT_TO ) );
+	} else {
+		$to = array_merge( fsg_form_notify_recipients(), array( 'developer@example.com' ) );
+	}
+	return array_values( array_unique( array_filter( $to, 'is_email' ) ) );
+}
+
+/**
+ * Whether an Airtable failure is worth one retry: a network error, a rate
+ * limit, or an Airtable server error. A missing token or a rejected field
+ * fails the same way twice.
+ *
+ * @param WP_Error $error Error from fsg_airtable_create_record().
+ * @return bool
+ */
+function fsg_airtable_error_is_transient( $error ) {
+	$code = $error->get_error_code();
+	if ( 'fsg_airtable_request' === $code ) {
+		return true;
+	}
+	$status = (int) str_replace( 'fsg_airtable_http_', '', $code );
+	return 429 === $status || $status >= 500;
+}
+
+/**
+ * Creates an Airtable record, retrying once after a transient failure.
+ *
+ * @param string $table  Table ID.
+ * @param array  $fields Record fields.
+ * @return string|WP_Error Record ID.
+ */
+function fsg_airtable_create_record_with_retry( $table, $fields ) {
+	$record = fsg_airtable_create_record( $table, $fields );
+	if ( is_wp_error( $record ) && fsg_airtable_error_is_transient( $record ) ) {
+		sleep( 2 );
+		$record = fsg_airtable_create_record( $table, $fields );
+	}
+	return $record;
+}
+
+/**
+ * Emails a delivery-failure alert, at most one per 30 minutes so an outage
+ * doesn't flood the inbox. Failures in between are counted and reported in
+ * the next alert. The alert names the form, the time and Airtable's error
+ * code, never the visitor's answers.
+ *
+ * @param \FluentForm\App\Models\Form $form   Form.
+ * @param array                       $target Airtable target.
+ * @param WP_Error                    $error  The failure.
+ */
+function fsg_form_send_failure_alert( $form, $target, $error ) {
+	$recipients = fsg_form_alert_recipients();
+	if ( ! $recipients ) {
+		return;
+	}
+	if ( get_transient( 'fsg_form_alert_sent' ) ) {
+		update_option( 'fsg_form_alert_suppressed', (int) get_option( 'fsg_form_alert_suppressed', 0 ) + 1, false );
+		return;
+	}
+	set_transient( 'fsg_form_alert_sent', 1, 30 * MINUTE_IN_SECONDS );
+	$suppressed = (int) get_option( 'fsg_form_alert_suppressed', 0 );
+	delete_option( 'fsg_form_alert_suppressed' );
+
+	$body = sprintf(
+		"A visitor's %1\$s couldn't be delivered to Airtable, so it was lost.\n\nForm: %2\$s (#%3\$d)\nTime: %4\$s\nError: %5\$s\n\nNothing was kept on the website. The visitor was asked to try again or email hello@futuresystemsgroup.com.\n",
+		$target['label'],
+		$form->title,
+		$form->id,
+		wp_date( 'M j, Y g:i a T' ),
+		$error->get_error_message()
+	);
+	if ( $suppressed ) {
+		$body .= sprintf( "\n%d more failed submission(s) since the last alert weren't emailed separately.\n", $suppressed );
+	}
+	if ( 'fsg_airtable_no_token' === $error->get_error_code() ) {
+		$body .= "\nFix: FSG_AIRTABLE_TOKEN is missing from wp-config.php. Every submission fails until it's restored.\n";
+	}
+	$body .= "\nAlerts are sent at most once every 30 minutes.\n";
+
+	wp_mail( $recipients, sprintf( '[FSG website] Form delivery failed: %s', $target['label'] ), $body );
+}
+
+/**
+ * Warns admins in wp-admin while the Airtable token is missing.
+ */
+function fsg_form_token_notice() {
+	if ( ( defined( 'FSG_AIRTABLE_TOKEN' ) && FSG_AIRTABLE_TOKEN ) || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Website forms are not working.', 'fsg' ) . '</strong> ' . esc_html__( 'FSG_AIRTABLE_TOKEN is missing from wp-config.php, so every contact and talent submission fails. Add the token back to restore them.', 'fsg' ) . '</p></div>';
+}
+add_action( 'admin_notices', 'fsg_form_token_notice' );
 
 /**
  * Returns a form's same-page confirmation message.
@@ -229,22 +338,12 @@ function fsg_send_submission_to_airtable( $insert_data, $raw_data, $form ) {
 
 	$form_data  = json_decode( isset( $insert_data['response'] ) ? $insert_data['response'] : '', true );
 	$form_data  = fsg_form_drop_primary_from_other_areas( is_array( $form_data ) ? $form_data : array() );
-	$record     = fsg_airtable_create_record( $target['table'], fsg_airtable_fields( $target['map'], $form_data ) );
+	$record     = fsg_airtable_create_record_with_retry( $target['table'], fsg_airtable_fields( $target['map'], $form_data ) );
 	$recipients = fsg_form_notify_recipients();
 
 	if ( is_wp_error( $record ) ) {
 		error_log( sprintf( '[fsg] Airtable push failed for form %d: %s', $form->id, $record->get_error_message() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		if ( $recipients ) {
-			wp_mail(
-				$recipients,
-				sprintf( 'Website %s could not be saved', $target['label'] ),
-				sprintf(
-					"Someone tried to send a %s through the website, but it couldn't be saved to Airtable (%s).\n\nNothing was kept on the website. They were asked to try again or email hello@futuresystemsgroup.com.\n",
-					$target['label'],
-					$record->get_error_message()
-				)
-			);
-		}
+		fsg_form_send_failure_alert( $form, $target, $record );
 		// PLACEHOLDER copy: client to review.
 		wp_send_json(
 			array(
