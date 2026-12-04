@@ -33,7 +33,7 @@
             "label": "Space above",
             "name": "space_above",
             "type": "select",
-            "instructions": "Use Reduced for the first section after the hero. Dark bands always sit flush.",
+            "instructions": "Use Reduced for the first section after the hero. A dark band always meets a white or dark band next to it directly, with no space between.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -130,5 +130,5 @@
     "active": true,
     "description": "Fields for the fsg/section block.",
     "show_in_rest": 0,
-    "modified": 1795046400
+    "modified": 1796256000
 }

@@ -2,8 +2,8 @@
 /**
  * Block: Hero (fsg/hero)
  *
- * Split-flap headline board, intro row, and the track-record counter.
- * OPEN: the 20+ → 15 stat is pending confirmation.
+ * Split-flap headline board, intro row, and an optional track-record counter.
+ * With no counter (Before left empty), the intro fills the row.
  *
  * @package fsg
  *
@@ -13,6 +13,7 @@
 
 $fsg_stat_before = (string) get_field( 'stat_before' );
 $fsg_stat_after  = (string) get_field( 'stat_after' );
+$fsg_has_stat    = '' !== $fsg_stat_before;
 $fsg_digits      = array( $fsg_stat_before );
 if ( '' !== $fsg_stat_after ) {
 	$fsg_digits[] = '→';
@@ -26,7 +27,7 @@ if ( '' !== $fsg_stat_after ) {
 		<?php fsg_flap_board( fsg_parse_board( get_field( 'board_tiles' ) ) ); ?>
 	</div>
 
-	<div class="fsg-hero__row">
+	<div class="fsg-hero__row<?php echo $fsg_has_stat ? '' : ' fsg-hero__row--no-stat'; ?>">
 		<div class="fsg-hero__intro">
 			<div class="fsg-hero__lead">
 				<p class="fsg-eyebrow"<?php echo fsg_inline( 'eyebrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'eyebrow' ) ); ?></p>
@@ -41,6 +42,7 @@ if ( '' !== $fsg_stat_after ) {
 			<p class="fsg-hero__body"<?php echo fsg_inline( 'body' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'body' ) ); ?></p>
 		</div>
 
+		<?php if ( $fsg_has_stat ) : ?>
 		<div class="fsg-hero__stat">
 			<p class="fsg-eyebrow"<?php echo fsg_inline( 'stat_label' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( get_field( 'stat_label' ) ); ?></p>
 			<?php
@@ -56,5 +58,6 @@ if ( '' !== $fsg_stat_after ) {
 			<?php $fsg_stat_caption = (string) get_field( 'stat_caption' ); ?>
 			<p class="fsg-hero__stat-caption"><span class="sr-only"><?php echo esc_html( fsg_stat_sr_text( $fsg_stat_before, $fsg_stat_after, $fsg_stat_caption ) ); ?></span><span aria-hidden="true"<?php echo $is_preview ? fsg_inline( 'stat_caption' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>><?php echo esc_html( $fsg_stat_caption ); ?></span></p>
 		</div>
+		<?php endif; ?>
 	</div>
 </div>

@@ -38,9 +38,10 @@
 		if (group._t) {
 			clearInterval(group._t);
 		}
-		const tiles = [].slice.call(group.children).filter(function (t) {
-			return t.hasAttribute('data-ch') || t.hasAttribute('data-blank');
-		});
+		// Tiles may be nested (result headlines group them by word).
+		const tiles = [].slice.call(
+			group.querySelectorAll('[data-ch], [data-blank]')
+		);
 		const kind = group.getAttribute('data-flap');
 		const delay = +(group.getAttribute('data-delay') || 0);
 		let tick = 0;

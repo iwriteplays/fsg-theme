@@ -150,7 +150,7 @@
                     "label": "Description",
                     "name": "body",
                     "type": "textarea",
-                    "instructions": "",
+                    "instructions": "Press Enter to start a new line, e.g. before \"Recent work\".",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -270,5 +270,5 @@
     "active": true,
     "description": "Fields for the fsg/card-grid block.",
     "show_in_rest": 0,
-    "modified": 1795472247
+    "modified": 1796515200
 }

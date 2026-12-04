@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "fsg/results",
+	"title": "Results",
+	"description": "Result cards, one per service: a label, a split-flap headline and one short line. Two to a row, or three when there are exactly three.",
+	"category": "fsg",
+	"icon": "awards",
+	"keywords": [
+		"fsg",
+		"stats",
+		"results"
+	],
+	"textdomain": "fsg",
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "render.php",
+		"blockVersion": 3
+	},
+	"parent": [
+		"fsg/section"
+	],
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"customClassName": true
+	}
+}

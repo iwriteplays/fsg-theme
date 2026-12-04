@@ -4,7 +4,8 @@
  *
  * A row of title + description cards: 2, 3, or 4 per row, with optional color
  * tiles, links, a label above, step numbers, a closing line, per-card anchors,
- * and ordered-list semantics for steps.
+ * and ordered-list semantics for steps. Line breaks typed in a description
+ * are kept.
  *
  * @package fsg
  *
@@ -74,7 +75,7 @@ if ( '' !== $fsg_label ) {
 					?>
 				<?php endif; ?>
 				<h3 class="fsg-h3"><?php echo esc_html( $fsg_title ); ?></h3>
-				<p class="fsg-body"><?php echo esc_html( get_sub_field( 'body' ) ); ?></p>
+				<p class="fsg-body"><?php echo nl2br( esc_html( trim( (string) get_sub_field( 'body' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped before nl2br. ?></p>
 				<?php
 				if ( ! empty( $fsg_link['url'] ) ) {
 					echo fsg_get_link( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.

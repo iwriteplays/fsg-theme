@@ -46,7 +46,7 @@ function fsg_is_block_page() {
  * @return string[]
  */
 function fsg_section_allowed_blocks() {
-	return array( 'fsg/card-grid', 'fsg/stats', 'fsg/quote', 'fsg/list-card', 'fsg/board', 'fsg/contact-form', 'fsg/faq', 'fsg/cta' );
+	return array( 'fsg/card-grid', 'fsg/results', 'fsg/stats', 'fsg/quote', 'fsg/list-card', 'fsg/board', 'fsg/contact-form', 'fsg/faq', 'fsg/cta' );
 }
 
 /**

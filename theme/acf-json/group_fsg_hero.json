@@ -199,7 +199,7 @@
             "label": "Before",
             "name": "stat_before",
             "type": "text",
-            "instructions": "Dark tiles, e.g. 20+",
+            "instructions": "Dark tiles, e.g. 20+. Leave empty to hide the counter; the intro text then fills the row.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -270,5 +270,5 @@
     "active": true,
     "description": "Fields for the fsg/hero block.",
     "show_in_rest": 0,
-    "modified": 1795046400
+    "modified": 1796515200
 }

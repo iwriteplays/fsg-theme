@@ -16,10 +16,19 @@ body {
 
 a {
 	color: inherit;
+	transition: text-decoration-color 0.15s ease;
 }
 
 a:hover {
 	opacity: 0.85;
+}
+
+/* The comp's only hover is the opacity fade above, which is hard to see.
+   Underlined links also thicken their underline; menu links show one
+   (components/fsg.css). [href] outranks rules like `.fsg-form a`, whose
+   text-decoration shorthand would otherwise reset the thickness. */
+a[href]:hover {
+	text-decoration-thickness: 2px;
 }
 
 /**

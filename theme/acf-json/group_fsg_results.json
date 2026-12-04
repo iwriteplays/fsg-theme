@@ -1,0 +1,123 @@
+{
+    "key": "group_fsg_results",
+    "title": "Block: Results",
+    "fields": [
+        {
+            "key": "field_fsg_results_cards",
+            "label": "Cards",
+            "name": "cards",
+            "type": "repeater",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 0,
+            "collapsed": "field_fsg_results_cards_label",
+            "button_label": "Add card",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_fsg_results_cards_label",
+                    "label": "Label",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "The service, e.g. Embedded recruiting. Shown in small capitals.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_fsg_results_cards"
+                },
+                {
+                    "key": "field_fsg_results_cards_headline",
+                    "label": "Headline",
+                    "name": "headline",
+                    "type": "text",
+                    "instructions": "Numbers: one tile per character, with the result in {curly braces} to make it pink, e.g. {12} or 20+ → {15}. Words: black letter tiles on a rectangular board, with colored tiles added between words and at row ends, e.g. GOING GLOBAL. Keep each word to 7 letters or fewer so every board keeps large tiles.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": 24,
+                    "parent_repeater": "field_fsg_results_cards"
+                },
+                {
+                    "key": "field_fsg_results_cards_caption",
+                    "label": "Line",
+                    "name": "caption",
+                    "type": "text",
+                    "instructions": "One short line under the tiles, ideally 8 words or fewer.",
+                    "required": 1,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "maxlength": "",
+                    "parent_repeater": "field_fsg_results_cards"
+                }
+            ]
+        },
+        {
+            "key": "field_fsg_results_link",
+            "label": "Link",
+            "name": "link",
+            "type": "link",
+            "instructions": "Optional, under the cards, e.g. See more results → \/for-clients\/#results",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "array"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "fsg\/results"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Fields for the fsg\/results block.",
+    "show_in_rest": 0,
+    "modified": 1796515200
+}
