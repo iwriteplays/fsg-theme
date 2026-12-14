@@ -16,30 +16,46 @@
  *
  * Configuration, in wp-config.php:
  *
- *     define( 'FSG_AIRTABLE_TOKEN', '…' );   // Required. Airtable personal access token
- *                                           // with data.records:write on this base.
- *     define( 'FSG_FORM_NOTIFY_TO', '…' );   // Optional. Comma-separated recipients;
- *                                           // defaults to hello@futuresystemsgroup.com.
- *     define( 'FSG_FORM_ALERT_TO', '…' );    // Optional. Comma-separated recipients for
- *                                           // delivery-failure alerts; defaults to the
- *                                           // notify recipients plus the developer.
+ *     // Required. The token needs data.records:write on the base.
+ *     define( 'FSG_AIRTABLE_TOKEN', '…' );
+ *     define( 'FSG_AIRTABLE_BASE', 'app…' );
+ *     define( 'FSG_AIRTABLE_CONTACT_TABLE', 'tbl…' );
+ *     define( 'FSG_AIRTABLE_TALENT_TABLE', 'tbl…' );
  *
- * If the push fails (no token, Airtable down, a field rejected), nothing is
- * kept. A network error, rate limit or Airtable server error is retried once.
+ *     // Optional, comma-separated. Who hears about new submissions (default
+ *     // hello@futuresystemsgroup.com) and about failed deliveries (default:
+ *     // the same people).
+ *     define( 'FSG_FORM_NOTIFY_TO', '…' );
+ *     define( 'FSG_FORM_ALERT_TO', '…' );
+ *
+ * If the push fails (a missing constant, Airtable down, a field rejected),
+ * nothing is kept. A network error, rate limit or Airtable server error is retried once.
  * If that fails too, the visitor sees an error asking them to try again or
  * email instead, and an alert goes out, at most one per 30 minutes. Logs and
  * alerts carry only the form, the time and Airtable's error code, never
- * submitted values. Admins also see a warning in wp-admin while the token is
- * missing, since a migration that drops wp-config.php constants breaks every
- * submission.
+ * submitted values. Admins also see a warning in wp-admin while a required
+ * constant is missing, since a migration that drops wp-config.php constants
+ * breaks every submission.
  *
  * @package fsg
  */
 
 /**
- * Airtable base for website intake.
+ * Returns the required Airtable constants that wp-config.php doesn't define.
+ *
+ * @return string[] Constant names.
  */
-const FSG_AIRTABLE_BASE = 'YOUR_BASE_ID';
+function fsg_airtable_missing_config() {
+	$required = array( 'FSG_AIRTABLE_TOKEN', 'FSG_AIRTABLE_BASE', 'FSG_AIRTABLE_CONTACT_TABLE', 'FSG_AIRTABLE_TALENT_TABLE' );
+	return array_values(
+		array_filter(
+			$required,
+			function ( $name ) {
+				return ! defined( $name ) || ! constant( $name );
+			}
+		)
+	);
+}
 
 /**
  * Airtable targets: table, what to call it in emails, and how each Airtable
@@ -53,7 +69,7 @@ const FSG_AIRTABLE_BASE = 'YOUR_BASE_ID';
 function fsg_airtable_targets() {
 	return array(
 		'contact_inquiries' => array(
-			'table' => 'YOUR_TABLE_ID',
+			'table' => defined( 'FSG_AIRTABLE_CONTACT_TABLE' ) ? FSG_AIRTABLE_CONTACT_TABLE : '',
 			'label' => 'contact inquiry',
 			'map'   => array(
 				'Name'              => 'name',
@@ -64,7 +80,7 @@ function fsg_airtable_targets() {
 			),
 		),
 		'talent_intake'     => array(
-			'table' => 'YOUR_TABLE_ID',
+			'table' => defined( 'FSG_AIRTABLE_TALENT_TABLE' ) ? FSG_AIRTABLE_TALENT_TABLE : '',
 			'label' => 'talent network profile',
 			'map'   => array(
 				'Full name'                 => 'full_name',
@@ -146,8 +162,9 @@ function fsg_airtable_fields( $map, $form_data ) {
  * @return string|WP_Error Record ID.
  */
 function fsg_airtable_create_record( $table, $fields ) {
-	if ( ! defined( 'FSG_AIRTABLE_TOKEN' ) || ! FSG_AIRTABLE_TOKEN ) {
-		return new WP_Error( 'fsg_airtable_no_token', 'FSG_AIRTABLE_TOKEN is not set in wp-config.php.' );
+	$missing = fsg_airtable_missing_config();
+	if ( $missing ) {
+		return new WP_Error( 'fsg_airtable_not_configured', sprintf( 'Not set in wp-config.php: %s', implode( ', ', $missing ) ) );
 	}
 
 	$response = wp_remote_post(
@@ -188,25 +205,21 @@ function fsg_form_notify_recipients() {
 }
 
 /**
- * Delivery-failure alert recipients. The default includes the developer, so
- * an outage still reaches someone outside FSG's inbox if wp-config.php loses
- * its constants again.
+ * Delivery-failure alert recipients.
  *
  * @return string[]
  */
 function fsg_form_alert_recipients() {
-	if ( defined( 'FSG_FORM_ALERT_TO' ) && FSG_FORM_ALERT_TO ) {
-		$to = array_map( 'trim', explode( ',', FSG_FORM_ALERT_TO ) );
-	} else {
-		$to = array_merge( fsg_form_notify_recipients(), array( 'developer@example.com' ) );
+	if ( ! defined( 'FSG_FORM_ALERT_TO' ) || ! FSG_FORM_ALERT_TO ) {
+		return fsg_form_notify_recipients();
 	}
-	return array_values( array_unique( array_filter( $to, 'is_email' ) ) );
+	return array_filter( array_map( 'trim', explode( ',', FSG_FORM_ALERT_TO ) ), 'is_email' );
 }
 
 /**
  * Whether an Airtable failure is worth one retry: a network error, a rate
- * limit, or an Airtable server error. A missing token or a rejected field
- * fails the same way twice.
+ * limit, or an Airtable server error. Missing configuration or a rejected
+ * field fails the same way twice.
  *
  * @param WP_Error $error Error from fsg_airtable_create_record().
  * @return bool
@@ -270,8 +283,8 @@ function fsg_form_send_failure_alert( $form, $target, $error ) {
 	if ( $suppressed ) {
 		$body .= sprintf( "\n%d more failed submission(s) since the last alert weren't emailed separately.\n", $suppressed );
 	}
-	if ( 'fsg_airtable_no_token' === $error->get_error_code() ) {
-		$body .= "\nFix: FSG_AIRTABLE_TOKEN is missing from wp-config.php. Every submission fails until it's restored.\n";
+	if ( 'fsg_airtable_not_configured' === $error->get_error_code() ) {
+		$body .= "\nFix: add the missing constants to wp-config.php. Every submission fails until they're restored.\n";
 	}
 	$body .= "\nAlerts are sent at most once every 30 minutes.\n";
 
@@ -279,15 +292,26 @@ function fsg_form_send_failure_alert( $form, $target, $error ) {
 }
 
 /**
- * Warns admins in wp-admin while the Airtable token is missing.
+ * Warns admins in wp-admin while any required Airtable constant is missing.
  */
-function fsg_form_token_notice() {
-	if ( ( defined( 'FSG_AIRTABLE_TOKEN' ) && FSG_AIRTABLE_TOKEN ) || ! current_user_can( 'manage_options' ) ) {
+function fsg_form_config_notice() {
+	$missing = fsg_airtable_missing_config();
+	if ( ! $missing || ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Website forms are not working.', 'fsg' ) . '</strong> ' . esc_html__( 'FSG_AIRTABLE_TOKEN is missing from wp-config.php, so every contact and talent submission fails. Add the token back to restore them.', 'fsg' ) . '</p></div>';
+	printf(
+		'<div class="notice notice-error"><p><strong>%1$s</strong> %2$s</p></div>',
+		esc_html__( 'Website forms are not working.', 'fsg' ),
+		esc_html(
+			sprintf(
+				/* translators: %s: comma-separated list of PHP constant names. */
+				__( 'Every contact and talent submission fails until these are added to wp-config.php: %s', 'fsg' ),
+				implode( ', ', $missing )
+			)
+		)
+	);
 }
-add_action( 'admin_notices', 'fsg_form_token_notice' );
+add_action( 'admin_notices', 'fsg_form_config_notice' );
 
 /**
  * Returns a form's same-page confirmation message.
@@ -344,7 +368,6 @@ function fsg_send_submission_to_airtable( $insert_data, $raw_data, $form ) {
 	if ( is_wp_error( $record ) ) {
 		error_log( sprintf( '[fsg] Airtable push failed for form %d: %s', $form->id, $record->get_error_message() ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		fsg_form_send_failure_alert( $form, $target, $record );
-		// PLACEHOLDER copy: client to review.
 		wp_send_json(
 			array(
 				'errors'    => __( 'Sorry, we couldn’t send that just now. Please try again in a few minutes, or email us at hello@futuresystemsgroup.com.', 'fsg' ),

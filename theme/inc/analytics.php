@@ -3,18 +3,16 @@
  * Analytics: Google Tag Manager loader
  *
  * The site loads one GTM container and nothing else: no direct gtag.js. GA4
- * and every event are configured in GTM (see docs/ANALYTICS-HANDOFF.md and
- * docs/analytics/fsg-gtm-import.json). Loading gtag.js here as well would
+ * and every event are configured in GTM. Loading gtag.js here as well would
  * count every page view twice.
  *
- * The container loads on every environment (dev, staging, production). Its
- * triggers are guarded by a "Live or debugging" variable, so non-production
- * hosts send nothing to GA4 unless someone is in GTM Preview.
+ * Set the container in wp-config.php. Without it, no analytics load:
  *
- * Override in wp-config.php:
+ *     define( 'FSG_GTM_ID', 'GTM-XXXXXXX' );
  *
- *     define( 'FSG_GTM_ID', 'GTM-XXXXXXX' ); // a different container
- *     define( 'FSG_GTM_ID', '' );            // no GTM at all
+ * The container's triggers are guarded by a "Live or debugging" variable, so
+ * a non-production host that does set it sends nothing to GA4 unless someone
+ * is in GTM Preview.
  *
  * Site events are pushed to window.dataLayer by javascript/script.js.
  *
@@ -22,17 +20,12 @@
  */
 
 /**
- * The FSG GTM container.
- */
-const FSG_GTM_DEFAULT_ID = 'GTM-XXXXXXX';
-
-/**
  * Returns the GTM container ID to load, or '' for none.
  *
  * @return string
  */
 function fsg_gtm_id() {
-	$id = defined( 'FSG_GTM_ID' ) ? (string) FSG_GTM_ID : FSG_GTM_DEFAULT_ID;
+	$id = defined( 'FSG_GTM_ID' ) ? (string) FSG_GTM_ID : '';
 	return preg_match( '/^GTM-[A-Z0-9]+$/', $id ) ? $id : '';
 }
 
