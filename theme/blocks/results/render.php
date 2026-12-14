@@ -21,9 +21,9 @@
  * @var bool  $is_preview Whether this is the editor preview.
  */
 
-$fsg_link    = get_field( 'link' );
-$fsg_cards   = (array) get_field( 'cards' );
-$fsg_cols    = 0;
+$fsg_link  = get_field( 'link' );
+$fsg_cards = (array) get_field( 'cards' );
+$fsg_cols  = 0;
 foreach ( $fsg_cards as $fsg_card ) {
 	$fsg_text = (string) ( $fsg_card['headline'] ?? '' );
 	if ( preg_match( '/\p{L}/u', $fsg_text ) ) {

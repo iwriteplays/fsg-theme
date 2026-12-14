@@ -287,7 +287,7 @@ function fsg_headline_text( $text ) {
 			},
 			$text
 		);
-		$text = mb_strtoupper( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 );
+		$text     = mb_strtoupper( mb_substr( $text, 0, 1 ) ) . mb_substr( $text, 1 );
 	}
 	return $text;
 }
@@ -386,11 +386,16 @@ function fsg_flap_headline( $text, $args = array() ) {
 		$cols    = empty( $args['cols'] ) ? $longest + 1 : max( $longest, (int) $args['cols'] );
 		$tiles   = '';
 		foreach ( fsg_headline_rows( $text, $cols ) as $tile ) {
+			list( $ch, $color ) = $tile;
+			if ( 'space' === $color ) {
+				$color = $space_colors[ $fsg_space % count( $space_colors ) ];
+				++$fsg_space;
+			}
 			$tiles .= fsg_get_flap_tile(
-				$tile[0],
+				$ch,
 				array(
 					'size'  => 'card',
-					'color' => 'space' === $tile[1] ? $space_colors[ $fsg_space++ % count( $space_colors ) ] : $tile[1],
+					'color' => $color,
 				)
 			);
 		}
@@ -427,8 +432,8 @@ function fsg_flap_headline( $text, $args = array() ) {
 		'<div aria-hidden="true" data-flap="digits" data-onview="1" class="%1$s" style="--n:%2$s;--g:%3$d;--l:%4$d"><span class="fsg-result__word">%5$s</span></div>',
 		esc_attr( 'fsg-result__headline fsg-result__headline--digits' . ( $count <= 4 ? ' fsg-result__headline--short' : '' ) ),
 		esc_attr( (string) ( $count + 0.4 * ( count( $words ) - 1 ) ) ),
-		max( 0, $count - 1 ),
-		max( 1, max( array_map( 'count', $words ) ) ),
+		(int) max( 0, $count - 1 ),
+		(int) max( 1, max( array_map( 'count', $words ) ) ),
 		implode( '</span><span class="fsg-result__word">', $html ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fsg_get_flap_tile().
 	);
 }
