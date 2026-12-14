@@ -1,63 +1,76 @@
-fsg
-===
+# Future Systems Group theme
 
-Custom theme for Future Systems Group, based on \_tw
+The custom WordPress theme behind [futuresystemsgroup.com](https://futuresystemsgroup.com), built by [Plain Text Studio](https://plaintextstudio.com). The design is a split-flap departures board, and FSG's team edits every page in the block editor.
 
-## Quickstart
+The [case study](https://plaintextstudio.com/work/future-systems-group/) covers the design process and the decisions behind this code.
 
-### Installation
+![The homepage, with a split-flap board reading "Your future is human."](theme/screenshot.png)
 
-1. Move this folder to `wp-content/themes` in your local development environment
-2. Run `npm install && npm run dev` in this folder
-3. Activate this theme in your local WordPress installation
+## What to look at
 
-Using WordPress Multisite? Don’t forget that your theme must first be enabled via the Network Admin in order to be available for activation on a network site.
+**The block system.** Pages are built from one Section block (a paper, white or dark band) that holds reusable content blocks: card grid, results, stats, quote, list card, split-flap board, form, FAQ and call to action. Two more blocks open the homepage and the subpages. Each block is a `block.json` and a `render.php` in [`theme/blocks`](theme/blocks), with its ACF fields in [`theme/acf-json`](theme/acf-json). [`scripts/build-blocks.py`](scripts/build-blocks.py) generates the JSON from one table.
 
-### Development
+**Split-flap boards.** Editors type a board as text, like `YOUR [pink] FUTURE`. [`theme/inc/flaps.php`](theme/inc/flaps.php) turns that into tiles already showing their final letters, and [`javascript/script.js`](javascript/script.js) animates them. Without JavaScript, or with reduced motion turned on, the board is simply there. The tiles are hidden from screen readers and paired with real text. The colored blanks change every 240ms, because at the 60ms the letters use they would pass WCAG's limit of three flashes a second.
 
-4. Run `npm run watch`
-5. Add [Tailwind utility classes](https://tailwindcss.com/docs/utility-first) with abandon
+**Forms that never touch the database.** Contact and talent submissions go to Airtable from a hook that runs just before Fluent Forms saves an entry, and the request ends there. The tradeoff is that WordPress keeps no copy if Airtable is down, so [`theme/inc/forms.php`](theme/inc/forms.php) retries once, asks the visitor to try again or email, and sends an alert that leaves out what they typed.
 
-### Deployment
+**Form accessibility.** Fluent Forms prints checkbox questions and field errors without tying them to their fields. The theme groups the checkboxes on the server, then links each error to its field and announces one summary in the browser.
 
-6. Run `npm run bundle`
-7. Upload the resulting zip file to your site using the “Upload Theme” button on the “Add Themes” administration page
+## Requirements
 
-Or [deploy with the tool of your choice](https://underscoretw.com/docs/deployment/#h-other-deployment-options)!
+- WordPress 7.1 and PHP 7.4 or later
+- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/pro/)
+- [Fluent Forms](https://wordpress.org/plugins/fluentform/) and Fluent Forms Pro
+- Node.js and npm, to build the CSS and JavaScript
+- Composer, for PHP linting
 
-## Full Documentation
+## Setup
 
-### Fundamentals
+1. Clone this repository into `wp-content/themes/fsg-theme`.
+2. Run `npm install`, then `npm run dev`. The built CSS and JavaScript aren't committed.
+3. Activate the Future Systems Group theme.
+4. Add the settings below to `wp-config.php`.
 
-* [Installation](https://underscoretw.com/docs/installation/)  
-  Generate your custom theme, install it in WordPress and run your first Tailwind builds
-* [Development](https://underscoretw.com/docs/development/)  
-  Watch for changes, build for production and learn more about how _tw, WordPress and Tailwind work together
-* [Deployment](https://underscoretw.com/docs/deployment/)  
-  Share your new WordPress theme with the world
-* [Troubleshooting](https://underscoretw.com/docs/troubleshooting/)  
-  Find solutions to potential issues and answers to frequently asked questions
+```php
+// Forms. All four are required, and the token needs data.records:write.
+define( 'FSG_AIRTABLE_TOKEN', '…' );
+define( 'FSG_AIRTABLE_BASE', 'app…' );
+define( 'FSG_AIRTABLE_CONTACT_TABLE', 'tbl…' );
+define( 'FSG_AIRTABLE_TALENT_TABLE', 'tbl…' );
 
-### In Depth
+// Optional, comma-separated: who hears about new submissions and failed ones.
+define( 'FSG_FORM_NOTIFY_TO', '…' );
+define( 'FSG_FORM_ALERT_TO', '…' );
 
-* [Using Tailwind Typography](https://underscoretw.com/docs/tailwind-typography/)  
-  Customize front-end and back-end typographic styles
-* [JavaScript Bundling with esbuild](https://underscoretw.com/docs/esbuild/)  
-  Install and bundle JavaScript libraries (very quickly)
-* [Adding custom fonts](https://underscoretw.com/docs/custom-fonts/)
-  Host your fonts yourself or use a third party—and then add those fonts to your WordPress theme
-* [Linting and Code Formatting](https://underscoretw.com/docs/linting-code-formatting/)  
-  Catch bugs and stop thinking about formatting
-* [Keeping your theme up-to-date](https://underscoretw.com/docs/updating/)
-  How to update (and whether or not you should)
+// Optional. Without it, no analytics load.
+define( 'FSG_GTM_ID', 'GTM-XXXXXXX' );
+```
 
-### Extras
+Two WP-CLI scripts set up the rest. Run them from the WordPress root. The menus script expects a static front page, plus pages at `/for-clients/` and `/for-talent/`.
 
-* [On Tailwind and WordPress](https://underscoretw.com/docs/wordpress-tailwind/)  
-  Understand how WordPress and Tailwind work together
-* [Styling HTML from outside the theme](https://underscoretw.com/docs/styling-html-from-outside-the-theme/)
-  Work with WordPress core, plugins and JavaScript libraries
-* [Managing Styles for Custom Blocks](https://underscoretw.com/docs/custom-blocks/)  
-  Learn strategies for using Tailwind in theme-specific custom blocks
-* [Setting Up Browsersync](https://underscoretw.com/docs/browsersync/)  
-  Add live reloads and synchronized cross-device testing to your workflow
+```bash
+wp eval-file wp-content/themes/fsg-theme/scripts/create-forms.php
+wp eval-file wp-content/themes/fsg-theme/scripts/create-menus.php
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Builds the CSS and JavaScript once |
+| `npm run watch` | Rebuilds as files change |
+| `npm run bundle` | Bumps the version, builds for production and writes `fsg.zip` |
+| `npm run lint` | Runs ESLint and Prettier (after a build) |
+| `composer php:lint` | Checks PHP against the WordPress Coding Standards (after `composer install`) |
+
+## About this repository
+
+This is a public copy of a client project, shared with the page copy, account IDs and internal project notes removed from the files and the history. Some older commit messages mention files that aren't here for that reason.
+
+Claude wrote most of the code under Laura Birek's direction and is credited as a co-author on every commit.
+
+## License
+
+The code is licensed under the [GPL v2 or later](LICENSE). It's based on [_tw](https://underscoretw.com/) by Greg Sullivan, which is based on [Underscores](https://underscores.me/) and Varia by Automattic.
+
+The Future Systems Group name, logos and brand assets in `theme/assets/images` and `theme/screenshot.png` belong to Future Systems Group and aren't covered by that license.
