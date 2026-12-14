@@ -23,25 +23,14 @@
 }
 
 /**
- * Post meta and footer styles
- *
- * These will be applied to the post-specific elements to keep the post itself
- * at content width pending custom styling.
+ * Edit link under a page, for logged-in editors
  */
-.entry-meta,
-.entry-footer,
-.post-navigation,
-#comments {
+.entry-footer {
 	@apply max-w-content mx-auto mb-6;
 }
 
 /**
  * Layout styles for centered content areas
- *
- * If you are controlling the width of your content area with styles applied
- * to its container, you can delete the following styles whose selectors begin
- * with `.page-content >` and `.entry-content >`. For more details, please see
- * the following:
  *
  * https://make.wordpress.org/core/2021/06/29/on-layout-and-content-width-in-wordpress-5-8/
  */

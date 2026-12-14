@@ -1,6 +1,6 @@
 <?php
 /**
- * fsg functions and definitions
+ * Theme setup, assets and includes
  *
  * @link https://developer.wordpress.org/themes/basics/theme-functions/
  *
@@ -54,8 +54,6 @@ if ( ! function_exists( 'fsg_setup' ) ) :
 		/*
 		 * Make theme available for translation.
 		 * Translations can be filed in the /languages/ directory.
-		 * If you're building a theme based on fsg, use a find and replace
-		 * to change 'fsg' to the name of your theme in all the template files.
 		 */
 		load_theme_textdomain( 'fsg', get_template_directory() . '/languages' );
 
@@ -80,24 +78,18 @@ if ( ! function_exists( 'fsg_setup' ) ) :
 		// Menu locations are registered in inc/navigation.php.
 
 		/*
-		 * Switch default core markup for search form, comment form, and comments
-		 * to output valid HTML5.
+		 * Output valid HTML5 from core's own markup.
 		 */
 		add_theme_support(
 			'html5',
 			array(
 				'search-form',
-				'comment-form',
-				'comment-list',
 				'gallery',
 				'caption',
 				'style',
 				'script',
 			)
 		);
-
-		// Add theme support for selective refresh for widgets.
-		add_theme_support( 'customize-selective-refresh-widgets' );
 
 		// Add support for editor styles.
 		add_theme_support( 'editor-styles' );
@@ -115,38 +107,12 @@ endif;
 add_action( 'after_setup_theme', 'fsg_setup' );
 
 /**
- * Register widget area.
- *
- * @link https://developer.wordpress.org/themes/functionality/sidebars/#registering-a-sidebar
- */
-function fsg_widgets_init() {
-	register_sidebar(
-		array(
-			'name'          => __( 'Footer', 'fsg' ),
-			'id'            => 'sidebar-1',
-			'description'   => __( 'Add widgets here to appear in your footer.', 'fsg' ),
-			'before_widget' => '<section id="%1$s" class="widget %2$s">',
-			'after_widget'  => '</section>',
-			'before_title'  => '<h2 class="widget-title">',
-			'after_title'   => '</h2>',
-		)
-	);
-}
-add_action( 'widgets_init', 'fsg_widgets_init' );
-
-/**
  * Enqueue scripts and styles.
  */
 function fsg_scripts() {
-	// Inter 400/500/600 from Google Fonts, as in the comp. Self-hosting is an
-	// open decision (see HANDOFF.md, "Build decisions").
 	wp_enqueue_style( 'fsg-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 	wp_enqueue_style( 'fsg-style', get_stylesheet_uri(), array( 'fsg-fonts' ), FSG_VERSION );
 	wp_enqueue_script( 'fsg-script', get_template_directory_uri() . '/js/script.min.js', array(), FSG_VERSION, true );
-
-	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
-		wp_enqueue_script( 'comment-reply' );
-	}
 }
 add_action( 'wp_enqueue_scripts', 'fsg_scripts' );
 

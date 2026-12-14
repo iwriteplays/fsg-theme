@@ -1,6 +1,7 @@
 <?php
 /**
- * Template part for displaying pages
+ * Template part for displaying pages that aren't built from FSG blocks, such
+ * as the Privacy Policy
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -12,16 +13,12 @@
 <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 
 	<header class="entry-header">
-		<?php
-		if ( ! is_front_page() ) {
-			the_title( '<h1 class="entry-title">', '</h1>' );
-		} else {
-			the_title( '<h2 class="entry-title">', '</h2>' );
-		}
-		?>
+		<?php the_title( '<h1 class="entry-title">', '</h1>' ); ?>
 	</header><!-- .entry-header -->
 
-	<?php fsg_post_thumbnail(); ?>
+	<?php if ( has_post_thumbnail() && ! post_password_required() ) : ?>
+		<figure><?php the_post_thumbnail(); ?></figure>
+	<?php endif; ?>
 
 	<div <?php fsg_content_class( 'entry-content' ); ?>>
 		<?php
