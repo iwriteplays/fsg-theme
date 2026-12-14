@@ -261,6 +261,9 @@ require get_template_directory() . '/inc/blocks.php';
  * Menu locations and walkers.
  */
 require get_template_directory() . '/inc/navigation.php';
+require get_template_directory() . '/inc/trait-fsg-menu-link.php';
+require get_template_directory() . '/inc/class-fsg-walker-header.php';
+require get_template_directory() . '/inc/class-fsg-walker-footer.php';
 
 /**
  * Google Tag Manager loader.
