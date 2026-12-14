@@ -135,7 +135,7 @@ function fsg_form_options( $labels ) {
 
 $fsg_areas = fsg_form_options( array( 'Strategy & Special Projects', 'Finance & Accounting', 'HR & People Operations', 'Recruiting & Search', 'Operations & Systems', 'Growth & Partnerships', 'Other' ) );
 
-// PLACEHOLDER error copy: client to review. Each message names what to fix.
+// Each message names what to fix.
 $fsg_email_errors = array(
 	'required' => 'Enter your email address.',
 	'email'    => 'Enter an email address like name@example.com.',
@@ -150,7 +150,6 @@ $fsg_forms = array(
 	'contact_inquiries' => array(
 		'title'   => 'Contact',
 		'submit'  => 'Send',
-		// PLACEHOLDER confirmation copy: client to replace.
 		'message' => 'Thanks for reaching out. We’ll be in touch soon.',
 		'fields'  => array(
 			$fsg_required_note,
@@ -178,8 +177,7 @@ $fsg_forms = array(
 					'errors'      => array( 'required' => 'Tell us a little about how we can help.' ),
 				),
 			),
-			// Privacy Policy link above the button, styled like the talent form's
-			// consent text (QA, Dec 2026). PLACEHOLDER copy: client to review.
+			// Styled like the talent form's consent text.
 			array(
 				'custom_html',
 				array(
@@ -190,9 +188,7 @@ $fsg_forms = array(
 	),
 	'talent_intake'     => array(
 		'title'   => 'Talent Intake',
-		// Same label as the contact form (QA, Dec 2026).
 		'submit'  => 'Send',
-		// PLACEHOLDER confirmation copy: client to replace.
 		'message' => 'Thanks. We’ve received your profile and will be in touch.',
 		'fields'  => array(
 			$fsg_required_note,
@@ -209,7 +205,7 @@ $fsg_forms = array(
 			array( 'input_checkbox', array( 'name' => 'work_location', 'label' => 'Work location', 'required' => true, 'options' => fsg_form_options( array( 'Remote', 'Hybrid', 'On site' ) ), 'errors' => array( 'required' => 'Choose at least one work location.' ) ) ),
 			array( 'select', array( 'name' => 'earliest_start', 'label' => 'Earliest start', 'required' => true, 'placeholder' => 'Choose one', 'options' => fsg_form_options( array( 'Now', 'Within 30 days', '1-3 months', 'Just exploring' ) ), 'errors' => array( 'required' => 'Choose when you could start.' ) ) ),
 			array( 'input_text', array( 'name' => 'heard_about', 'label' => 'How did you hear about us? (optional)', 'admin_label' => 'How did you hear about us' ) ),
-			// Consent block, placed directly above the submit button (client doc).
+			// Consent block, placed directly above the submit button.
 			// {fsg_privacy_url} is swapped for the Privacy Policy page URL at render.
 			array(
 				'custom_html',

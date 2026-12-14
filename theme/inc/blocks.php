@@ -6,8 +6,8 @@
  * - fsg/section: a full-width band (paper, white, or dark) with an optional
  *   head, holding the content blocks below via InnerBlocks.
  * - Content blocks, only insertable inside a section: fsg/card-grid,
- *   fsg/stats, fsg/quote, fsg/list-card, fsg/board, fsg/contact-form,
- *   fsg/faq, fsg/cta.
+ *   fsg/results, fsg/stats, fsg/quote, fsg/list-card, fsg/board,
+ *   fsg/contact-form, fsg/faq, fsg/cta.
  *
  * Each block lives in `blocks/<name>/` with a `block.json` and a `render.php`.
  * Its fields are an ACF field group in `acf-json/` (location: Block is

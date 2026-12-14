@@ -4,8 +4,6 @@
  *
  * A partner quote on a warm card with the color brandmark watermark.
  *
- * OPEN (see HANDOFF.md): the large, cropped brandmark needs the client's sign-off.
- *
  * @package fsg
  *
  * @var array $block      ACF block settings.

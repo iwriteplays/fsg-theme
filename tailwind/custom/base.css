@@ -3,7 +3,7 @@
  */
 
 /**
- * Page defaults from the approved comp (designs/split-flap-v2a.html).
+ * Page defaults from the approved comp.
  *
  * The comp has no reset, so it renders with browser-default `line-height:
  * normal` and underlined links. Preflight changes both; restore them here so

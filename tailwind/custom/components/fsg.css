@@ -1,9 +1,8 @@
 /**
  * FSG site components
  *
- * Ported from the inline styles in the approved comp,
- * `split-flap-v2a.html`. Values are copied verbatim from
- * the comp; treat any change here as a design deviation and check with Laura.
+ * Ported from the inline styles in the approved comp. Values are copied
+ * verbatim from it, so a change here is a change to the design.
  *
  * Unlayered, like the rest of `tailwind/custom/components`: in this build
  * Preflight is unlayered too, so layered rules here would lose to it.
@@ -284,10 +283,8 @@
 }
 
 /*
- * Section heads, MOCKUP for the team QA sheet (Dec
- * 2026). Not in the comp. The intro sits level with the headline instead of
- * its bottom edge, and starts on the same line as a column in the block
- * below. Three-column blocks already line up at column 9; four-column card
+ * Section heads. The intro sits level with the headline, and starts on the
+ * same line as a column in the block below. Three-column blocks already line up at column 9; four-column card
  * grids move the intro to column 7, the third card's edge.
  */
 @media (min-width: 901px) {
@@ -333,7 +330,7 @@
 	text-decoration: none;
 }
 
-/* 25% larger than the comp's 32px (client request, Dec 2026). */
+/* 25% larger than the comp's 32px. */
 .fsg-header__logo img {
 	display: block;
 	width: auto;
@@ -908,11 +905,9 @@ ul.fsg-grid {
 /* ---------------------------------------------------------------------
  * Results (fsg/results)
  *
- * From the client's Results mockup (Nov 30, 2026), with every card filled
- * like the mockup's "story" cards: its outlined "number" cards were dropped
- * on Dec 3, once all word headlines became tile boards. Cards sit two to a row, so the
- * tiles can be large, and an odd last card sits centered under the others. Each card is a size
- * container, so its headline tiles shrink to fit.
+ * Cards sit two to a row, so the tiles can be large, and an odd last card
+ * sits centered under the others. Each card is a size container, so its
+ * headline tiles shrink to fit.
  * ------------------------------------------------------------------ */
 
 .fsg-results {

@@ -8,8 +8,7 @@
 /**
  * Split-flap animation
  *
- * Ported unchanged in behavior from the approved comp
- * (`split-flap-v2a.html`). Markup comes from
+ * Ported unchanged in behavior from the approved comp. Markup comes from
  * `theme/inc/flaps.php`.
  *
  * - Any `[data-flap]` element is a group: `board` (letters) or `digits`.
@@ -128,9 +127,8 @@
 /**
  * Analytics events
  *
- * Pushes site events to window.dataLayer for Google Tag Manager, exactly as
- * specified in docs/ANALYTICS-HANDOFF.md (the GTM triggers match these names
- * and values). Never push anything a visitor typed: only form names, button
+ * Pushes site events to window.dataLayer for Google Tag Manager, whose
+ * triggers match these names and values. Never push anything a visitor typed: only form names, button
  * labels and FSG's own copy.
  *
  * - fsg_form_start   { form_name }                       first field focus, once per form per page view

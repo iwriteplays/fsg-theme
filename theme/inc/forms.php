@@ -29,11 +29,11 @@
  *     define( 'FSG_FORM_ALERT_TO', '…' );
  *
  * If the push fails (a missing constant, Airtable down, a field rejected),
- * nothing is kept. A network error, rate limit or Airtable server error is retried once.
- * If that fails too, the visitor sees an error asking them to try again or
- * email instead, and an alert goes out, at most one per 30 minutes. Logs and
- * alerts carry only the form, the time and Airtable's error code, never
- * submitted values. Admins also see a warning in wp-admin while a required
+ * nothing is kept. A network error, rate limit or Airtable server error is
+ * retried once. If that fails too, the visitor sees an error asking them to
+ * try again or email instead, and an alert goes out, at most one per 30
+ * minutes. Logs and alerts carry only the form, the time and Airtable's error
+ * code, never submitted values. Admins also see a warning in wp-admin while a required
  * constant is missing, since a migration that drops wp-config.php constants
  * breaks every submission.
  *

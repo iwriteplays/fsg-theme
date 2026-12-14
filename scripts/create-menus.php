@@ -31,14 +31,14 @@ $fsg_force = in_array( 'force', isset( $args ) ? (array) $args : array(), true )
 function fsg_menu_page_id( $path ) {
 	$page = get_page_by_path( $path );
 	if ( ! $page ) {
-		WP_CLI::error( "No page at /{$path}/. Run scripts/seed-subpages.php first." );
+		WP_CLI::error( "No page at /{$path}/. Create the page first." );
 	}
 	return $page->ID;
 }
 
 $fsg_front = (int) get_option( 'page_on_front' );
 if ( ! $fsg_front ) {
-	WP_CLI::error( 'No static front page set. Run scripts/seed-home.php first.' );
+	WP_CLI::error( 'No static front page set (Settings → Reading).' );
 }
 
 /*
@@ -87,11 +87,11 @@ $fsg_menus = array(
 /**
  * Adds menu items, recursively.
  *
- * @param int   $menu_id Menu term ID.
- * @param array $items   Item specs.
- * @param int   $parent  Parent menu item ID.
+ * @param int   $menu_id   Menu term ID.
+ * @param array $items     Item specs.
+ * @param int   $parent_id Parent menu item ID.
  */
-function fsg_menu_add_items( $menu_id, $items, $parent = 0 ) {
+function fsg_menu_add_items( $menu_id, $items, $parent_id = 0 ) {
 	foreach ( $items as $item ) {
 		list( $title, $target ) = $item;
 		$options                = isset( $item[2] ) ? $item[2] : array();
@@ -99,7 +99,7 @@ function fsg_menu_add_items( $menu_id, $items, $parent = 0 ) {
 		$data = array(
 			'menu-item-title'     => $title,
 			'menu-item-status'    => 'publish',
-			'menu-item-parent-id' => $parent,
+			'menu-item-parent-id' => $parent_id,
 			'menu-item-classes'   => isset( $options['classes'] ) ? $options['classes'] : '',
 		);
 		if ( is_int( $target ) ) {
