@@ -90,7 +90,7 @@
             "label": "Link",
             "name": "link",
             "type": "link",
-            "instructions": "Optional, under the cards, e.g. See more results → \/for-clients\/#results",
+            "instructions": "Optional, under the cards, e.g. See more results → /for-clients/#results",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -106,7 +106,7 @@
             {
                 "param": "block",
                 "operator": "==",
-                "value": "fsg\/results"
+                "value": "fsg/results"
             }
         ]
     ],
@@ -117,7 +117,7 @@
     "instruction_placement": "label",
     "hide_on_screen": "",
     "active": true,
-    "description": "Fields for the fsg\/results block.",
+    "description": "Fields for the fsg/results block.",
     "show_in_rest": 0,
     "modified": 1796515200
 }

@@ -19,7 +19,7 @@ def base(block, name, label, type_, **kw):
          "conditional_logic": 0, "wrapper": {"width": "", "class": "", "id": ""}}
     kw.pop("width", None)
     f.update(kw); return f
-def text(b, n, l, **kw): return base(b, n, l, "text", default_value="", placeholder="", prepend="", append="", maxlength="", **kw)
+def text(b, n, l, maxlength="", **kw): return base(b, n, l, "text", default_value="", placeholder="", prepend="", append="", maxlength=maxlength, **kw)
 def area(b, n, l, rows=3, **kw): return base(b, n, l, "textarea", default_value="", placeholder="", maxlength="", rows=rows, new_lines="", **kw)
 def link(b, n, l, **kw): return base(b, n, l, "link", return_format="array", **kw)
 def wysiwyg(b, n, l, **kw): return base(b, n, l, "wysiwyg", default_value="", tabs="visual", toolbar="basic", media_upload=0, delay=0, **kw)
@@ -46,6 +46,9 @@ BOARD_HELP = ("One tile per character. Put a color in square brackets for a blan
 COLORS = {"pink": "Pink", "blue": "Blue", "orange": "Orange", "purple": "Purple", "deep-blue": "Deep blue"}
 
 
+# Block inserter search terms, beyond "fsg".
+KEYWORDS = {"results": ["stats", "results"]}
+
 groups = {
  "hero": ("Hero", "Split-flap headline board, intro, and the track-record counter.", "align-full-width", None, [
     tab("hero", "board", "Board"),
@@ -60,7 +63,7 @@ groups = {
     area("hero", "body", "Paragraph", rows=4),
     tab("hero", "stat", "Stat"),
     text("hero", "stat_label", "Label"),
-    text("hero", "stat_before", "Before", instructions="Dark tiles, e.g. 20+"),
+    text("hero", "stat_before", "Before", instructions="Dark tiles, e.g. 20+. Leave empty to hide the counter; the intro text then fills the row."),
     text("hero", "stat_after", "After", instructions="Pink tiles, e.g. 15"),
     text("hero", "stat_caption", "Caption"),
  ]),
@@ -76,7 +79,7 @@ groups = {
     select("section", "background", "Background", {"paper": "Warm paper", "white": "White band", "dark": "Dark band"},
            default_value="white", instructions="White and dark bands run edge to edge; warm paper blends into the page."),
     select("section", "space_above", "Space above", {"default": "Default", "reduced": "Reduced", "none": "None"},
-           default_value="default", instructions="Use Reduced for the first section after the hero. Dark bands always sit flush."),
+           default_value="default", instructions="Use Reduced for the first section after the hero. A dark band always meets a white or dark band next to it directly, with no space between."),
     text("section", "eyebrow", "Eyebrow", instructions="Small label above the headline."),
     text("section", "heading", "Headline", instructions="Leave empty for a section without a visible headline, like one that opens with a split-flap board."),
     area("section", "lede", "Intro", instructions="Optional. Shown to the right of the headline on desktop."),
@@ -89,12 +92,21 @@ groups = {
     tf("card_grid", "numbered", "Step numbers", "Show 01, 02, 03 above each title"),
     repeater("card_grid", "cards", "Cards", [
         text("x", "title", "Title", required=1),
-        area("x", "body", "Description", rows=4),
+        area("x", "body", "Description", rows=4, instructions="Press Enter to start a new line, e.g. before \"Recent work\"."),
         select("x", "color", "Tile color", COLORS, default_value="pink", instructions="Used when color tiles are on."),
         link("x", "link", "Link", instructions="Optional. Leave the link text empty to show “Learn more”."),
         text("x", "anchor", "Anchor", instructions="Optional. Lets other pages link straight to this card, e.g. embedded-talent → /for-clients/#embedded-talent. Lowercase letters, numbers and hyphens."),
     ], "Add card", "title"),
     text("card_grid", "note", "Closing line", instructions="Optional. A sentence under the cards."),
+ ]),
+ "results": ("Results", "Result cards, one per service: a label, a split-flap headline and one short line. Two to a row, or three when there are exactly three.", "awards", "fsg/section", [
+    repeater("results", "cards", "Cards", [
+        text("x", "label", "Label", required=1, instructions="The service, e.g. Embedded recruiting. Shown in small capitals."),
+        text("x", "headline", "Headline", required=1, maxlength=24,
+             instructions="Numbers: one tile per character, with the result in {curly braces} to make it pink, e.g. {12} or 20+ → {15}. Words: black letter tiles on a rectangular board, with colored tiles added between words and at row ends, e.g. GOING GLOBAL. Keep each word to 7 letters or fewer so every board keeps large tiles."),
+        text("x", "caption", "Line", required=1, instructions="One short line under the tiles, ideally 8 words or fewer."),
+    ], "Add card", "label"),
+    link("results", "link", "Link", instructions="Optional, under the cards, e.g. See more results → /for-clients/#results"),
  ]),
  "stats": ("Stats", "Split-flap numbers with captions, two per row. They animate when scrolled into view.", "chart-bar", "fsg/section", [
     repeater("stats", "stats", "Stats", [
@@ -159,7 +171,7 @@ for slug, (title, desc, icon, parent, fields) in groups.items():
     os.makedirs(f"{THEME}/blocks/{slug}", exist_ok=True)
     bj = {"$schema": "https://schemas.wp.org/trunk/block.json", "apiVersion": 3,
           "name": f"fsg/{slug}", "title": title, "description": desc, "category": "fsg", "icon": icon,
-          "keywords": ["fsg"], "textdomain": "fsg",
+          "keywords": ["fsg"] + KEYWORDS.get(slug, []), "textdomain": "fsg",
           "acf": {"mode": "preview", "renderTemplate": "render.php", "blockVersion": 3}}
     if parent:
         bj["parent"] = [parent]

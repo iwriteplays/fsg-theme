@@ -32,6 +32,7 @@
 	},
 	"allowedBlocks": [
 		"fsg/card-grid",
+		"fsg/results",
 		"fsg/stats",
 		"fsg/quote",
 		"fsg/list-card",
